@@ -40,12 +40,17 @@ export function getDisplayKey(shortcut: Shortcut): string {
   return shortcut.keys[shortcut.keys.length - 1];
 }
 
-export function parseKeys(modifierKeys: string, triggerKey: string): string[] {
-  const modifiers = modifierKeys
+const MAX_MODIFIERS = 4;
+
+function splitModifiers(modifierKeys: string): string[] {
+  return modifierKeys
     .split(/[+\s]+/)
     .map((k) => k.trim())
-    .filter(Boolean)
-    .slice(0, 4);
+    .filter(Boolean);
+}
+
+export function parseKeys(modifierKeys: string, triggerKey: string): string[] {
+  const modifiers = splitModifiers(modifierKeys).slice(0, MAX_MODIFIERS);
 
   const trigger = triggerKey.trim();
 
@@ -83,6 +88,16 @@ export function validateShortcut(
     validKeyIds: Set<string>;
   },
 ): ValidationResult {
+  /* modifier count */
+  if (splitModifiers(input.modifierKeys).length > MAX_MODIFIERS) {
+    return {
+      success: false,
+      errors: {
+        modifierKeys: `At most ${MAX_MODIFIERS} modifier keys`,
+      },
+    };
+  }
+
   const normalized = normalizeShortcut(input);
   const triggerKey = input.triggerKey.trim();
 
