@@ -26,3 +26,25 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm run build
+
+  # Unit tests with coverage (F1–F8, LO3 3.2). A separate job so a failing
+  # test doesn't hide the build result. Tests that pin known, unfixed bugs
+  # fail on purpose and turn this job red until the fixes land.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run coverage
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
