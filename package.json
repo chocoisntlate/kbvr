@@ -13,7 +13,9 @@
     "test:watch": "vitest",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "bench": "vitest run --config vitest.perf.config.ts",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "@supabase/ssr": "^0.9.0",
@@ -29,6 +31,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.19.4",
     "@types/react": "^19",

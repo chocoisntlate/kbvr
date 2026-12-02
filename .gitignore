@@ -44,3 +44,10 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# benchmark output
+/bench-results/
+
+# mutation testing
+/reports/
+.stryker-tmp/
