@@ -207,12 +207,10 @@ const policies: PolicyCase[] = [
   {
     policy: "Users manage their own profile",
     allow: async () => {
-      const { error } = await userA.client
-        .from("profiles")
-        .upsert({
-          id: userA.id,
-          display_name: `a-${randomUUID().slice(0, 8)}`,
-        });
+      const { error } = await userA.client.from("profiles").upsert({
+        id: userA.id,
+        display_name: `a-${randomUUID().slice(0, 8)}`,
+      });
       expect(error).toBeNull();
 
       const { data } = await userA.client
