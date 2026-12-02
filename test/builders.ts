@@ -89,3 +89,78 @@ export const arbLayout: fc.Arbitrary<Layout> = fc
     maxLength: 6,
   })
   .map((rows) => ({ name: "Generated", rows }));
+
+/* ---------- Sized diagrams for the P1 benchmark ---------- */
+
+/** Small seeded PRNG (mulberry32), so generated data is the same every run. */
+export function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const WORDS = [
+  "new",
+  "tab",
+  "window",
+  "close",
+  "open",
+  "next",
+  "previous",
+  "find",
+  "replace",
+  "save",
+  "file",
+  "line",
+  "word",
+  "cursor",
+  "move",
+  "select",
+  "delete",
+  "copy",
+  "paste",
+  "undo",
+  "redo",
+  "search",
+  "panel",
+  "split",
+  "focus",
+  "toggle",
+  "comment",
+  "format",
+  "indent",
+  "jump",
+];
+const SIZED_MODES = ["normal", "insert", "visual"];
+const SIZED_KEYS = ["ctrl-left", "shift-left", "alt-left", "meta-left"];
+
+/**
+ * A valid diagram with exactly `size` shortcuts: 1–3 keys and 1–3
+ * descriptions of 2–6 words each, spread across three modes. Deterministic
+ * for a given seed. This is the LO2 "generator that builds Diagrams with a
+ * chosen number of shortcuts".
+ */
+export function makeDiagramOfSize(size: number, seed = 1): Diagram {
+  const random = seededRandom(seed);
+  const pick = <T>(items: T[]) => items[Math.floor(random() * items.length)];
+  const between = (min: number, max: number) =>
+    min + Math.floor(random() * (max - min + 1));
+
+  const shortcuts: Shortcut[] = Array.from({ length: size }, (_, i) => ({
+    keys: [
+      ...Array.from({ length: between(0, 2) }, () => pick(SIZED_KEYS)),
+      `k${i}`,
+    ],
+    description: Array.from({ length: between(1, 3) }, () =>
+      Array.from({ length: between(2, 6) }, () => pick(WORDS)).join(" "),
+    ),
+    mode: pick(SIZED_MODES),
+  }));
+
+  return { name: `Generated ${size}`, modes: SIZED_MODES, shortcuts };
+}
