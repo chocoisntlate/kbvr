@@ -74,7 +74,7 @@ export function normalizeShortcut(input: EditableShortcut): Shortcut {
       .map((d) => d.trim())
       .filter(Boolean),
     tags: tags && tags.length > 0 ? tags : undefined,
-    mode: input.mode,
+    mode: input.mode?.trim() || undefined, // a cleared mode means "no mode"
   };
 }
 
