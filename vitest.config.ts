@@ -15,7 +15,22 @@ export default defineConfig({
     exclude: ["node_modules/**", ".next/**", "**/*.integration.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["features/**/*.ts", "utils/**/*.ts", "lib/**/*.ts"],
+      // The modules with unit tests (LO3 3.3). Server actions and React code
+      // are covered by the integration and system suites instead.
+      include: [
+        "features/spec/diagramSchema.ts",
+        "features/spec/layoutSchema.ts",
+        "features/diagram/shortcut.ts",
+        "features/diagram/layoutMatch.ts",
+        "features/search/searchShortcuts.ts",
+        "features/keyboard/description.ts",
+        "features/account/validation.ts",
+      ],
+      reporter: ["text", "html", "json-summary"],
+      // Write the report even while the pinned-bug tests fail on purpose.
+      reportOnFailure: true,
+      // LO3 3.2 adequacy target: at least 80% of branches in each module.
+      thresholds: { perFile: true, branches: 80 },
     },
   },
 });
