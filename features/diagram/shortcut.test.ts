@@ -109,3 +109,16 @@ describe("validateShortcut (F3)", () => {
       expect(result.errors.triggerKey).toContain("Duplicate");
   });
 });
+
+// White-box: cases added for branches that coverage showed were never taken.
+describe("validateShortcut (F3), white-box", () => {
+  // Takes parseKeys' "no trigger" branch (shortcut.ts:52) and the schema's
+  // `keys` error being mapped to the trigger field (shortcut.ts:127).
+  it("reports empty keys on the trigger field", () => {
+    const result = validate([
+      makeEditable({ modifierKeys: "", triggerKey: "" }),
+    ]);
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.errors.triggerKey).toBeDefined();
+  });
+});
