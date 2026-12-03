@@ -43,8 +43,19 @@ jobs:
       - run: npm ci
       - run: npm run coverage
 
+      # P1 benchmark (LO5 5.3): fails the job if search p95 at 500 shortcuts
+      # goes over 16 ms. Measured p95 is ~0.25 ms, about 60x under the limit,
+      # so runner noise won't trip it.
+      - run: npm run bench
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
           path: coverage/
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: bench-results
+          path: bench-results/
