@@ -89,12 +89,18 @@ async function updatePost<T>(
   const { supabase, user } = await requireUser();
   const parsed = schema.parse(data);
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from(table)
     .update({ data: parsed, updated_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("owner_id", user.id);
+    .eq("owner_id", user.id)
+    .select("id");
   if (error) throw error;
+  // A write blocked by the owner filter or RLS matches no rows but returns
+  // no error, so check that a row actually changed.
+  if (!updated?.length) {
+    throw new Error("Couldn't save: this post doesn't exist or isn't yours.");
+  }
 
   revalidatePostPages();
 }
