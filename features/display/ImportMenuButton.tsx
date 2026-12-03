@@ -4,8 +4,8 @@ import { useRef, useState } from "react";
 import { Button } from "@/features/ui/Button";
 import { Dropdown } from "@/features/ui/Dropdown";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
-import type { Diagram } from "../spec/diagramSchema";
-import type { Layout } from "../spec/layoutSchema";
+import { DiagramSchema } from "../spec/diagramSchema";
+import { LayoutSchema } from "../spec/layoutSchema";
 import { importJsonFile } from "./importExportUtil";
 
 const items = [
@@ -64,14 +64,16 @@ export function ImportMenuButton({
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) {
-            importJsonFile(
+            importJsonFile({
               file,
-              (data: Diagram) => {
+              kind: "diagram",
+              schema: DiagramSchema,
+              onLoad: (data) => {
                 setKeyDiagram(data);
                 onImportError(null);
               },
-              onImportError,
-            );
+              onError: onImportError,
+            });
           }
           e.target.value = "";
         }}
@@ -84,14 +86,16 @@ export function ImportMenuButton({
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) {
-            importJsonFile(
+            importJsonFile({
               file,
-              (data: Layout) => {
+              kind: "layout",
+              schema: LayoutSchema,
+              onLoad: (data) => {
                 setKeyLayout(data);
                 onImportError(null);
               },
-              onImportError,
-            );
+              onError: onImportError,
+            });
           }
           e.target.value = "";
         }}

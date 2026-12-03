@@ -1,23 +1,43 @@
+import type { z } from "zod";
+
 /**
- * Reads a JSON file and hands the parsed value to `onLoad`. Problems are
- * reported through `onError` (shown to the user) instead of being logged,
- * and `onLoad` is not called, so the current content is kept.
+ * Reads a JSON file, validates it against `schema` (the same schemas the JSON
+ * editor uses) and hands the result to `onLoad`. Problems are reported
+ * through `onError` (shown to the user) and `onLoad` is not called, so the
+ * current content is kept.
  */
-export function importJsonFile<T>(
-  file: File,
-  onLoad: (data: T) => void,
-  onError: (message: string) => void,
-) {
+export function importJsonFile<T>({
+  file,
+  kind,
+  schema,
+  onLoad,
+  onError,
+}: {
+  file: File;
+  kind: "diagram" | "layout";
+  schema: z.ZodType<T>;
+  onLoad: (data: T) => void;
+  onError: (message: string) => void;
+}) {
   const reader = new FileReader();
   reader.onload = (e) => {
-    let data: T;
+    let json: unknown;
     try {
-      data = JSON.parse(e.target?.result as string) as T;
+      json = JSON.parse(e.target?.result as string);
     } catch {
       onError(`Invalid JSON: "${file.name}" could not be read as JSON.`);
       return;
     }
-    onLoad(data);
+
+    const result = schema.safeParse(json);
+    if (!result.success) {
+      const issues = result.error.issues
+        .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
+        .join("; ");
+      onError(`Invalid ${kind}: ${issues}`);
+      return;
+    }
+    onLoad(result.data);
   };
   reader.onerror = () => onError(`Could not read "${file.name}".`);
   reader.readAsText(file);
