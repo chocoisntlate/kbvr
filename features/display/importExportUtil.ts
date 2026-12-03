@@ -1,18 +1,25 @@
-import type { Dispatch, SetStateAction } from "react";
-
+/**
+ * Reads a JSON file and hands the parsed value to `onLoad`. Problems are
+ * reported through `onError` (shown to the user) instead of being logged,
+ * and `onLoad` is not called, so the current content is kept.
+ */
 export function importJsonFile<T>(
   file: File,
-  setter: Dispatch<SetStateAction<T>>,
+  onLoad: (data: T) => void,
+  onError: (message: string) => void,
 ) {
   const reader = new FileReader();
   reader.onload = (e) => {
+    let data: T;
     try {
-      const data = JSON.parse(e.target?.result as string) as T;
-      setter(data);
-    } catch (err) {
-      console.error("Failed to import JSON:", err);
+      data = JSON.parse(e.target?.result as string) as T;
+    } catch {
+      onError(`Invalid JSON: "${file.name}" could not be read as JSON.`);
+      return;
     }
+    onLoad(data);
   };
+  reader.onerror = () => onError(`Could not read "${file.name}".`);
   reader.readAsText(file);
 }
 

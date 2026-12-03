@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { Button } from "@/features/ui/Button";
 import { Dropdown } from "@/features/ui/Dropdown";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
+import type { Diagram } from "../spec/diagramSchema";
+import type { Layout } from "../spec/layoutSchema";
 import { importJsonFile } from "./importExportUtil";
 
 const items = [
@@ -11,7 +13,12 @@ const items = [
   { label: "Import Layout", value: "layout" as const },
 ];
 
-export function ImportMenuButton() {
+export function ImportMenuButton({
+  onImportError,
+}: {
+  /** Called with a message when an import fails, and with null when one succeeds. */
+  onImportError: (message: string | null) => void;
+}) {
   const { setKeyDiagram, setKeyLayout } = useKeyboardContent();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -56,7 +63,16 @@ export function ImportMenuButton() {
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) importJsonFile(file, setKeyDiagram);
+          if (file) {
+            importJsonFile(
+              file,
+              (data: Diagram) => {
+                setKeyDiagram(data);
+                onImportError(null);
+              },
+              onImportError,
+            );
+          }
           e.target.value = "";
         }}
       />
@@ -67,7 +83,16 @@ export function ImportMenuButton() {
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) importJsonFile(file, setKeyLayout);
+          if (file) {
+            importJsonFile(
+              file,
+              (data: Layout) => {
+                setKeyLayout(data);
+                onImportError(null);
+              },
+              onImportError,
+            );
+          }
           e.target.value = "";
         }}
       />
