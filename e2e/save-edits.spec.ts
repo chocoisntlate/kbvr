@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { makeDiagram } from "../test/builders";
-import { openSaveMenu } from "./support/editor";
+import { importDiagram, openSaveMenu } from "./support/editor";
 import {
   adminClient,
   createE2EUser,
@@ -53,4 +53,21 @@ test("duplicating someone else's diagram keeps my edits", async ({ page }) => {
   await page.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect.poll(myDiagramNames).toEqual(["My edit"]);
+});
+
+test("importing a file does not overwrite the open diagram", async ({
+  page,
+}) => {
+  await openDiagramOf(page, me, "Mine");
+  await importDiagram(page, {
+    name: "imported.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(makeDiagram({ name: "Imported" }))),
+  });
+  await expect(page.getByText("Imported")).toBeVisible();
+
+  await (await openSaveMenu(page)).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect.poll(myDiagramNames).toEqual(["Imported", "Mine"]);
 });
