@@ -21,6 +21,10 @@ describe("account validation (F7)", () => {
     expect(result.error?.issues[0].message).toContain("reserved");
   });
 
+  it("rejects @ in name", () => {
+    expect(DisplayNameSchema.safeParse("me@example.com").success).toBe(false);
+  });
+
   it("password lengths", () => {
     expect(PasswordSchema.safeParse("p".repeat(7)).success).toBe(false);
     expect(PasswordSchema.safeParse("p".repeat(8)).success).toBe(true);

@@ -28,21 +28,22 @@ export type AuthResult = { ok: true } | { ok: false; error: string };
  * normal query. Never expose the resolved email to the client — only use it
  * to drive a server-side sign-in/reset call.
  *
- * `identifier` may be either a username (display_name) or, for accounts that
- * gave a real email at signup, that email (login_email) — either resolves to
- * the same stored login_email used for the actual Supabase auth call.
+ * Usernames cannot contain "@", so an identifier with one is already an email.
  */
 async function resolveLoginEmail(identifier: string): Promise<string | null> {
-  const safe = identifier.replace(/[,()%]/g, " ").trim();
-  if (!safe) return null;
+  const name = identifier.trim();
+  if (!name || name.includes("@")) return name || null;
 
-  const admin = createAdminClient();
-  const { data } = await admin
+  const { data } = await createAdminClient()
     .from("profiles")
-    .select("login_email")
-    .or(`display_name.ilike.${safe},login_email.ilike.${safe}`)
-    .maybeSingle();
-  return data?.login_email ?? null;
+    .select("display_name, login_email")
+    .ilike("display_name", name.replace(/[\\%_]/g, "\\$&"));
+  // PostgREST also treats "*" as a wildcard and it can't be escaped, so
+  // compare the names again here.
+  const match = data?.find(
+    (row) => row.display_name.toLowerCase() === name.toLowerCase(),
+  );
+  return match?.login_email ?? null;
 }
 
 export async function signUpWithPassword({
