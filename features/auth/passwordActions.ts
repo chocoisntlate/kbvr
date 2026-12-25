@@ -12,6 +12,7 @@ import {
 } from "@/features/account/validation";
 
 const GENERIC_SIGN_IN_ERROR = "Incorrect username or password.";
+const USERNAME_TAKEN_ERROR = "That username is already taken.";
 
 /*
  * Server Actions redact any *thrown* error's message in production (replaced
@@ -20,7 +21,9 @@ const GENERIC_SIGN_IN_ERROR = "Incorrect username or password.";
  * taken username, invalid input) must come back as a normal return value
  * instead of a throw. Only truly unexpected errors should still throw.
  */
-export type AuthResult = { ok: true } | { ok: false; error: string };
+export type AuthResult =
+  | { ok: true; needsConfirmation?: boolean }
+  | { ok: false; error: string };
 
 /*
  * profiles RLS only permits owner reads, so resolving "identifier -> auth
@@ -50,10 +53,12 @@ export async function signUpWithPassword({
   username,
   password,
   email,
+  origin,
 }: {
   username: string;
   password: string;
   email: string;
+  origin: string;
 }): Promise<AuthResult> {
   const usernameResult = DisplayNameSchema.safeParse(username);
   if (!usernameResult.success) {
@@ -79,45 +84,46 @@ export async function signUpWithPassword({
   const displayName = usernameResult.data;
   const authEmail = emailResult.data;
 
-  const admin = createAdminClient();
-  const { data: created, error: createError } =
-    await admin.auth.admin.createUser({
-      email: authEmail,
-      password,
-      email_confirm: true,
-      user_metadata: { username: displayName },
-    });
-  if (createError) {
-    return {
-      ok: false,
-      error: /registered/i.test(createError.message)
-        ? "That username is already taken."
-        : createError.message,
-    };
+  // Checked before signUp so a taken name doesn't send a confirmation email;
+  // the unique index below still settles a race.
+  if (await resolveLoginEmail(displayName)) {
+    return { ok: false, error: USERNAME_TAKEN_ERROR };
   }
 
+  // Not admin.createUser: the address must be confirmed by its owner, or
+  // anyone could claim it first and keep a password on the owner's account.
+  const supabase = createClient(await cookies());
+  const { data, error } = await supabase.auth.signUp({
+    email: authEmail,
+    password,
+    options: { emailRedirectTo: `${origin}/auth/callback` },
+  });
+  if (error) return { ok: false, error: error.message };
+
+  // For an address that already has an account, Supabase may return a made-up
+  // user with no identities. Answer as usual so this can't reveal accounts.
+  if (!data.user?.identities?.length) {
+    return { ok: true, needsConfirmation: true };
+  }
+
+  const admin = createAdminClient();
   const { error: profileError } = await admin.from("profiles").upsert({
-    id: created.user.id,
+    id: data.user.id,
     display_name: displayName,
     login_email: authEmail,
   });
   if (profileError) {
-    await admin.auth.admin.deleteUser(created.user.id);
+    await admin.auth.admin.deleteUser(data.user.id);
     return {
       ok: false,
       error:
         profileError.code === "23505"
-          ? "That username is already taken."
+          ? USERNAME_TAKEN_ERROR
           : profileError.message,
     };
   }
 
-  const supabase = createClient(await cookies());
-  const { error: signInError } = await supabase.auth.signInWithPassword({
-    email: authEmail,
-    password,
-  });
-  if (signInError) return { ok: false, error: signInError.message };
+  if (!data.session) return { ok: true, needsConfirmation: true };
 
   revalidatePath("/", "layout");
   redirect("/");

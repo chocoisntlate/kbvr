@@ -36,15 +36,21 @@ export function PasswordAuthForm() {
               username,
               password,
               email: email.trim(),
+              origin: window.location.origin,
             })
           : await signInWithUsername(username, password);
 
-      // On success the action itself calls redirect("/"), which Next.js
-      // handles specially and navigates away — this line never runs then.
+      // When signed in, the action itself calls redirect("/"), which Next.js
+      // handles specially and navigates away — the lines below never run then.
       if (!result.ok) {
         setError(result.error);
-        setBusy(false);
+      } else if (result.needsConfirmation) {
+        setMode("sign-in");
+        setNotice(
+          "Check your email and click the link to confirm your account, then sign in.",
+        );
       }
+      setBusy(false);
     } catch (err) {
       // redirect() throws internally; it must be rethrown here so Next.js
       // can handle the navigation instead of this treating it as a failure.

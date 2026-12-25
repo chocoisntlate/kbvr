@@ -15,5 +15,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL("/?authError=1", request.url));
+  // Also reached when an email link is opened in another browser: the address
+  // is confirmed by then, so signing in is the next step.
+  return NextResponse.redirect(new URL("/login", request.url));
 }
