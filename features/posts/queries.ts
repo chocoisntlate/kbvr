@@ -278,38 +278,24 @@ export async function getDefaultLayout(): Promise<LayoutPost | null> {
   });
 }
 
-// Full `data` is required here: app/account/page.tsx's export-everything
-// feature round-trips these straight into a downloadable JSON file. Use
-// getUserOwnedDiagramSummaries/getUserOwnedLayoutSummaries below for list
-// views (library) that only render name/description/counts.
-export async function getUserOwnedDiagrams(): Promise<DiagramPost[]> {
-  return safely([], async () => {
-    const { supabase, user } = await getServerContext();
-    if (!user) return [];
+/*
+ * Export only. Deliberately not wrapped in safely(): an empty file that looks
+ * like a backup is worse than an error.
+ * shortcut: PostgREST returns at most 1000 rows, page when someone owns more.
+ */
+export async function getOwnedPostData<T>(
+  table: "diagrams" | "layouts",
+): Promise<T[]> {
+  const { supabase, user } = await getServerAuthContext();
+  if (!supabase || !user) throw new Error("You must be signed in to do this.");
 
-    const { data, error } = await supabase
-      .from("diagrams")
-      .select("*")
-      .eq("owner_id", user.id)
-      .order("updated_at", { ascending: false });
-    if (error) throw error;
-    return (data as PostRow[]).map((row) => mapRow<Diagram>(row));
-  });
-}
-
-export async function getUserOwnedLayouts(): Promise<LayoutPost[]> {
-  return safely([], async () => {
-    const { supabase, user } = await getServerContext();
-    if (!user) return [];
-
-    const { data, error } = await supabase
-      .from("layouts")
-      .select("*")
-      .eq("owner_id", user.id)
-      .order("updated_at", { ascending: false });
-    if (error) throw error;
-    return (data as PostRow[]).map((row) => mapRow<Layout>(row));
-  });
+  const { data, error } = await supabase
+    .from(table)
+    .select("data")
+    .eq("owner_id", user.id)
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  return data.map((row) => row.data as T);
 }
 
 export async function getUserOwnedDiagramSummaries(): Promise<
