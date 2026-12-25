@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { unstable_rethrow } from "next/navigation";
 import { Button } from "@/features/ui/Button";
 import {
   signUpWithPassword,
@@ -40,8 +39,6 @@ export function PasswordAuthForm() {
             })
           : await signInWithUsername(username, password);
 
-      // When signed in, the action itself calls redirect("/"), which Next.js
-      // handles specially and navigates away — the lines below never run then.
       if (!result.ok) {
         setError(result.error);
       } else if (result.needsConfirmation) {
@@ -49,12 +46,14 @@ export function PasswordAuthForm() {
         setNotice(
           "Check your email and click the link to confirm your account, then sign in.",
         );
+      } else {
+        // The session cookie was set on the server, which the browser's
+        // Supabase client doesn't notice. A full page load makes it re-read it.
+        window.location.assign("/");
+        return;
       }
       setBusy(false);
-    } catch (err) {
-      // redirect() throws internally; it must be rethrown here so Next.js
-      // can handle the navigation instead of this treating it as a failure.
-      unstable_rethrow(err);
+    } catch {
       setError("Something went wrong. Please try again.");
       setBusy(false);
     }

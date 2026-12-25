@@ -30,6 +30,7 @@ async function openDiagramOf(page: Page, owner: E2EUser, name: string) {
   if (error) throw error;
   await signIn(page, me);
   await page.goto(`/editor?diagram=${data.id}`);
+  // Save acts as signed out until the client has loaded the session.
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 }
 

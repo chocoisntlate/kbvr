@@ -1,8 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 import {
@@ -123,10 +121,7 @@ export async function signUpWithPassword({
     };
   }
 
-  if (!data.session) return { ok: true, needsConfirmation: true };
-
-  revalidatePath("/", "layout");
-  redirect("/");
+  return { ok: true, needsConfirmation: !data.session };
 }
 
 export async function signInWithUsername(
@@ -143,8 +138,7 @@ export async function signInWithUsername(
   });
   if (error) return { ok: false, error: GENERIC_SIGN_IN_ERROR };
 
-  revalidatePath("/", "layout");
-  redirect("/");
+  return { ok: true };
 }
 
 export async function requestPasswordReset(

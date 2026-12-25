@@ -13,8 +13,6 @@ import { signInWithUsername } from "./passwordActions";
 
 const signInWithPassword = vi.hoisted(() => vi.fn());
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/utils/supabase/server", () => ({
   createClient: () => ({ auth: { signInWithPassword } }),
 }));
