@@ -42,19 +42,8 @@ export async function updateDisplayName(name: string): Promise<void> {
     throw error;
   }
 
-  // Keep existing posts' attribution in sync immediately, rather than only
-  // on next save.
-  await Promise.all([
-    supabase
-      .from("diagrams")
-      .update({ owner_display_name: displayName })
-      .eq("owner_id", user.id),
-    supabase
-      .from("layouts")
-      .update({ owner_display_name: displayName })
-      .eq("owner_id", user.id),
-  ]);
-
+  // A trigger on profiles renames the user's existing posts in the same
+  // transaction (0010_protect_post_columns.sql).
   revalidateAccountPages();
 }
 

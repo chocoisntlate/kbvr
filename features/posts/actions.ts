@@ -2,11 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
-import {
-  createClient,
-  getServerAuthContext,
-  type AuthUser,
-} from "@/utils/supabase/server";
+import { getServerAuthContext, type AuthUser } from "@/utils/supabase/server";
+import { createAdminClient } from "@/utils/supabase/admin";
 import { DiagramSchema, type Diagram } from "@/features/spec/diagramSchema";
 import { LayoutSchema, type Layout } from "@/features/spec/layoutSchema";
 import { PostMeta } from "./types";
@@ -25,18 +22,6 @@ function isOfficialAccount(user: AuthUser): boolean {
   return !!user.email && OFFICIAL_ACCOUNT_EMAILS.includes(user.email);
 }
 
-async function ownerDisplayName(
-  supabase: ReturnType<typeof createClient>,
-  user: AuthUser,
-): Promise<string | null> {
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("display_name")
-    .eq("id", user.id)
-    .maybeSingle();
-  return profile?.display_name ?? user.fullName ?? user.email ?? null;
-}
-
 function revalidatePostPages() {
   revalidatePath("/");
   revalidatePath("/browse");
@@ -50,22 +35,26 @@ async function insertPost<T>(
   schema: z.ZodType<T>,
   data: T,
   isPublic: boolean,
+  forkedFromId?: string,
 ): Promise<PostMeta> {
   const { supabase, user } = await requireUser();
   const parsed = schema.parse(data);
-  const displayName = await ownerDisplayName(supabase, user);
   const isOfficial = isOfficialAccount(user);
 
-  const { data: row, error } = await supabase
+  // Users have no write access to is_official (0010_protect_post_columns.sql);
+  // owner_display_name is filled in from profiles by a trigger there.
+  const { data: row, error } = await (
+    isOfficial ? createAdminClient() : supabase
+  )
     .from(table)
     .insert({
       owner_id: user.id,
-      owner_display_name: displayName,
       data: parsed,
       is_public: isPublic,
-      is_official: isOfficial,
+      forked_from_id: forkedFromId,
+      ...(isOfficial && { is_official: true }),
     })
-    .select("id")
+    .select("id, owner_display_name")
     .single();
   if (error) throw error;
 
@@ -73,7 +62,7 @@ async function insertPost<T>(
   return {
     id: row.id,
     ownerId: user.id,
-    ownerDisplayName: displayName,
+    ownerDisplayName: row.owner_display_name,
     isPublic,
     isSavedByMe: false,
     isOfficial,
@@ -111,43 +100,17 @@ async function duplicatePost<T>(
   sourceId: string,
   isPublic: boolean,
 ): Promise<PostMeta> {
-  const { supabase, user } = await requireUser();
+  const { supabase } = await requireUser();
 
-  const { data: source, error: sourceError } = await supabase
+  const { data: source, error } = await supabase
     .from(table)
     .select("data")
     .eq("id", sourceId)
     .single();
-  if (sourceError) throw sourceError;
-
-  // re-validate rather than trusting the stored row is still well-formed
-  const parsed = schema.parse(source.data);
-  const displayName = await ownerDisplayName(supabase, user);
-  const isOfficial = isOfficialAccount(user);
-
-  const { data: row, error } = await supabase
-    .from(table)
-    .insert({
-      owner_id: user.id,
-      owner_display_name: displayName,
-      data: parsed,
-      is_public: isPublic,
-      is_official: isOfficial,
-      forked_from_id: sourceId,
-    })
-    .select("id")
-    .single();
   if (error) throw error;
 
-  revalidatePostPages();
-  return {
-    id: row.id,
-    ownerId: user.id,
-    ownerDisplayName: displayName,
-    isPublic,
-    isOfficial,
-    isSavedByMe: false,
-  };
+  // insertPost re-validates rather than trusting the stored row
+  return insertPost(table, schema, source.data, isPublic, sourceId);
 }
 
 async function toggleVisibility(
