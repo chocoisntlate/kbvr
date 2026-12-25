@@ -71,3 +71,17 @@ test("importing a file does not overwrite the open diagram", async ({
 
   await expect.poll(myDiagramNames).toEqual(["Imported", "Mine"]);
 });
+
+test("hotkeys are off while the shortcut editor is open", async ({ page }) => {
+  await openDiagramOf(page, me, "Mine");
+  await page.getByRole("button", { name: /^Inspect Keys/ }).click();
+  await page.getByRole("button", { name: "A 1", exact: true }).click();
+
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Edit" }).click();
+  await page.keyboard.press("i");
+  await expect(dialog.getByRole("textbox", { name: "Tags" })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
