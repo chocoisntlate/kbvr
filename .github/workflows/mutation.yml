@@ -16,8 +16,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-      # Skips the pinned-bug tests (vitest.stryker.config.ts), since Stryker
-      # needs a passing suite to start.
       - run: npm run test:mutation
 
       - uses: actions/upload-artifact@v7

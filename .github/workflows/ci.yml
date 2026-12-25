@@ -28,8 +28,7 @@ jobs:
       - run: npm run build
 
   # Unit tests with coverage (F1–F8, LO3 3.2). A separate job so a failing
-  # test doesn't hide the build result. Tests that pin known, unfixed bugs
-  # fail on purpose and turn this job red until the fixes land.
+  # test doesn't hide the build result.
   test:
     runs-on: ubuntu-latest
     steps:
