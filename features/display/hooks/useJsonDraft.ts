@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { formatIssues } from "../../spec/formatIssues";
 
 export function useJsonDraft<T>(
   value: T,
@@ -39,11 +40,7 @@ export function useJsonDraft<T>(
 
     const result = schema.safeParse(parsed);
     if (!result.success) {
-      setError(
-        result.error.issues
-          .map((i) => `${i.path.join(".")}: ${i.message}`)
-          .join("; "),
-      );
+      setError(formatIssues(result.error));
       return;
     }
 

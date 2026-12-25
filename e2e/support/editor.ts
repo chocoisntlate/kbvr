@@ -51,7 +51,7 @@ export async function expectDiagramLoaded(page: Page, description: string) {
 
 /**
  * The visible import error that S3 requires: an element with role="alert"
- * whose text names the problem. Next.js's own route announcer also has
+ * whose text names the problem. Save errors use the same element. Next.js's own route announcer also has
  * role="alert" (next/dist/client/route-announcer.js), so it is excluded.
  */
 export function importError(page: Page, mentions: RegExp) {

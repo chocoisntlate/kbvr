@@ -6,7 +6,11 @@ import { Dropdown } from "@/features/ui/Dropdown";
 import { useSavePost } from "@/features/posts/useSavePost";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 
-export function SaveMenuButton() {
+export function SaveMenuButton({
+  onSaveError,
+}: {
+  onSaveError: (message: string | null) => void;
+}) {
   const {
     keyDiagram,
     currentDiagramMeta,
@@ -16,18 +20,24 @@ export function SaveMenuButton() {
     setCurrentLayoutMeta,
   } = useKeyboardContent();
 
-  const diagramSave = useSavePost({
-    kind: "diagram",
-    data: keyDiagram,
-    meta: currentDiagramMeta,
-    onMetaChange: setCurrentDiagramMeta,
-  });
-  const layoutSave = useSavePost({
-    kind: "layout",
-    data: keyLayout,
-    meta: currentLayoutMeta,
-    onMetaChange: setCurrentLayoutMeta,
-  });
+  const diagramSave = useSavePost(
+    {
+      kind: "diagram",
+      data: keyDiagram,
+      meta: currentDiagramMeta,
+      onMetaChange: setCurrentDiagramMeta,
+    },
+    onSaveError,
+  );
+  const layoutSave = useSavePost(
+    {
+      kind: "layout",
+      data: keyLayout,
+      meta: currentLayoutMeta,
+      onMetaChange: setCurrentLayoutMeta,
+    },
+    onSaveError,
+  );
 
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);

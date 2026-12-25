@@ -12,7 +12,12 @@ import {
 const validKeyIds = getValidKeyIds(makeLayout());
 
 function validate(draft: EditableShortcut[], index = draft.length - 1) {
-  return validateShortcut(draft[index], { index, draft, validKeyIds });
+  return validateShortcut(draft[index], {
+    index,
+    draft,
+    validKeyIds,
+    modes: ["normal", "insert"],
+  });
 }
 
 describe("validateShortcut (F3)", () => {
@@ -65,6 +70,20 @@ describe("validateShortcut (F3)", () => {
       }),
     ]);
     expect(result.success).toBe(true);
+  });
+
+  it("rejects a mode the diagram does not declare", () => {
+    const draft = [makeEditable({ mode: "visual" })];
+    for (const modes of [["normal"], [], undefined]) {
+      const result = validateShortcut(draft[0], {
+        index: 0,
+        draft,
+        validKeyIds,
+        modes,
+      });
+      expect(result.success).toBe(false);
+      if (!result.success) expect(result.errors.mode).toBeDefined();
+    }
   });
 
   it("rejects empty description", () => {

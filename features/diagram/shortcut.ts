@@ -86,6 +86,7 @@ export function validateShortcut(
     index: number;
     draft: EditableShortcut[];
     validKeyIds: Set<string>;
+    modes: string[] | undefined; // the diagram's declared modes
   },
 ): ValidationResult {
   /* modifier count */
@@ -109,6 +110,18 @@ export function validateShortcut(
       success: false,
       errors: {
         [field]: `Unknown key ID: "${invalidKey}"`,
+      },
+    };
+  }
+
+  /* mode: same rule as DiagramSchema, reported on the field that caused it */
+  if (normalized.mode && !ctx.modes?.includes(normalized.mode)) {
+    return {
+      success: false,
+      errors: {
+        mode: ctx.modes?.length
+          ? `Unknown mode. Use one of: ${ctx.modes.join(", ")}`
+          : 'This diagram has no modes. Add them to "modes" in the JSON editor first.',
       },
     };
   }

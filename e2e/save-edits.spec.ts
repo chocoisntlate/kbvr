@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { makeDiagram } from "../test/builders";
-import { importDiagram, openSaveMenu } from "./support/editor";
+import { importDiagram, importError, openSaveMenu } from "./support/editor";
 import {
   adminClient,
   createE2EUser,
@@ -85,4 +85,15 @@ test("hotkeys are off while the shortcut editor is open", async ({ page }) => {
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+test("a diagram that can't be saved says why", async ({ page }) => {
+  await signIn(page, me);
+  await page.goto("/editor?new=1");
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await (await openSaveMenu(page)).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(importError(page, /shortcuts/)).toBeVisible();
+  expect(await myDiagramNames()).toEqual([]);
 });
