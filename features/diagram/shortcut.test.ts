@@ -75,8 +75,8 @@ describe("validateShortcut (F3)", () => {
 
   it("splits tags", () => {
     expect(
-      normalizeShortcut(makeEditable({ tags: "tab, nav window" })).tags,
-    ).toEqual(["tab", "nav", "window"]);
+      normalizeShortcut(makeEditable({ tags: "tab,, google chrome " })).tags,
+    ).toEqual(["tab", "google chrome"]);
   });
 
   it("empty tags become undefined", () => {

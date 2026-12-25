@@ -9,7 +9,7 @@ export type EditableShortcut = {
   modifierKeys: string; // e.g. "ctrl shift" — held down with the trigger key, order doesn't matter
   triggerKey: string; // the key that completes the combo; also the key the description displays on
   description: string; // multiline text
-  tags?: string; // space or comma separated
+  tags?: string; // comma separated, so a tag can contain spaces
   mode?: string;
 };
 
@@ -63,7 +63,7 @@ export function normalizeShortcut(input: EditableShortcut): Shortcut {
   const keys = parseKeys(input.modifierKeys, input.triggerKey);
 
   const tags = input.tags
-    ?.split(/[,\s]+/)
+    ?.split(",")
     .map((t) => t.trim())
     .filter(Boolean);
 
