@@ -11,6 +11,7 @@ import {
 } from "@/features/posts/actions";
 import { VisibilityDialog } from "@/features/posts/SaveDialog";
 import { PostCard } from "@/features/browse/PostCard";
+import { ActionError } from "@/features/ui/ActionError";
 import { Button } from "@/features/ui/Button";
 import { ConfirmDialog } from "@/features/ui/Modal";
 import { useLibraryItemActions } from "./useLibraryItemActions";
@@ -25,6 +26,7 @@ export function DiagramLibraryItem({
   const { isPublic } = post;
   const {
     busy,
+    error,
     showDuplicateDialog,
     setShowDuplicateDialog,
     showDeleteDialog,
@@ -89,6 +91,7 @@ export function DiagramLibraryItem({
                 </Button>
               </>
             )}
+            <ActionError message={error} />
           </>
         }
       />

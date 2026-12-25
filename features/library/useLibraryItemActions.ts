@@ -14,7 +14,7 @@ export function useLibraryItemActions(
   isPublic: boolean,
   actions: LibraryItemActions,
 ) {
-  const { run, busy } = useRefreshingAction();
+  const { run, busy, error } = useRefreshingAction();
   const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
@@ -35,6 +35,7 @@ export function useLibraryItemActions(
 
   return {
     busy,
+    error,
     showDuplicateDialog,
     setShowDuplicateDialog,
     showDeleteDialog,

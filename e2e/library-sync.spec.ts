@@ -62,3 +62,21 @@ test("browse and library follow each other", async ({ page }) => {
   await page.goBack();
   await expect(saveButtons(page).first()).toHaveText("Save");
 });
+
+test("a failed library action says so", async ({ page }) => {
+  const { error } = await adminClient()
+    .from("diagrams")
+    .insert({ owner_id: me.id, data: makeDiagram({ name: "Mine" }) });
+  if (error) throw error;
+  await signIn(page, me);
+  await page.goto("/library");
+
+  await page.route("**/library**", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await page.getByRole("button", { name: "Make private" }).click();
+  await expect(page.getByText(/That didn't work/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Make private" }),
+  ).toBeEnabled();
+});

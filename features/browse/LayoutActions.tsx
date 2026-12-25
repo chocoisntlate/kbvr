@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/AuthContext";
+import { ActionError } from "@/features/ui/ActionError";
 import { Button } from "@/features/ui/Button";
 import { useRefreshingAction } from "@/features/ui/useRefreshingAction";
 import {
@@ -22,7 +23,7 @@ export function LayoutActions({
 }) {
   const { user } = useAuth();
   const router = useRouter();
-  const { run, busy } = useRefreshingAction();
+  const { run, busy, error } = useRefreshingAction();
 
   const handle = (action: (id: string) => Promise<void>) =>
     user ? run(() => action(layoutId)) : router.push("/login");
@@ -43,6 +44,7 @@ export function LayoutActions({
           {isSaved ? "Saved" : "Save"}
         </Button>
       )}
+      <ActionError message={error} />
     </>
   );
 }
