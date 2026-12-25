@@ -1,8 +1,6 @@
-import { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
-import { mutate } from "swr";
-import { useAuth } from "@/features/auth/AuthContext";
+import { useState } from "react";
 import { PostMeta } from "@/features/posts/types";
+import { useRefreshingAction } from "@/features/ui/useRefreshingAction";
 
 type LibraryItemActions = {
   toggleVisibility: (id: string, isPublic: boolean) => Promise<void>;
@@ -13,62 +11,29 @@ type LibraryItemActions = {
 
 export function useLibraryItemActions(
   postId: string,
-  initialIsPublic: boolean,
+  isPublic: boolean,
   actions: LibraryItemActions,
 ) {
-  const router = useRouter();
-  const { user } = useAuth();
-  const [isPublic, setIsPublic] = useState(initialIsPublic);
+  const { run, busy } = useRefreshingAction();
   const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [removed, setRemoved] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  const run = useCallback(
-    async (fn: () => Promise<void>) => {
-      setBusy(true);
-      try {
-        await fn();
-        await mutate(["library", user?.id ?? null]);
-        await mutate((key) => Array.isArray(key) && key[0] === "browse");
-        router.refresh();
-      } finally {
-        setBusy(false);
-      }
-    },
-    [router, user?.id],
-  );
 
   const handleToggleVisibility = () =>
-    run(async () => {
-      await actions.toggleVisibility(postId, !isPublic);
-      setIsPublic((v) => !v);
-    });
+    run(() => actions.toggleVisibility(postId, !isPublic));
 
-  const handleRemove = () =>
-    run(async () => {
-      await actions.removeSaved(postId);
-      setRemoved(true);
-    });
+  const handleRemove = () => run(() => actions.removeSaved(postId));
 
   const handleConfirmDuplicate = (asPublic: boolean) => {
     setShowDuplicateDialog(false);
-    return run(async () => {
-      await actions.duplicate(postId, asPublic);
-    });
+    return run(() => actions.duplicate(postId, asPublic));
   };
 
   const handleDelete = () => {
     setShowDeleteDialog(false);
-    return run(async () => {
-      await actions.deleteItem(postId);
-      setRemoved(true);
-    });
+    return run(() => actions.deleteItem(postId));
   };
 
   return {
-    isPublic,
-    removed,
     busy,
     showDuplicateDialog,
     setShowDuplicateDialog,

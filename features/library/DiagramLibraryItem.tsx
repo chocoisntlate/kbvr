@@ -22,9 +22,8 @@ export function DiagramLibraryItem({
   post: DiagramPostSummary;
   isOwned: boolean;
 }) {
+  const { isPublic } = post;
   const {
-    isPublic,
-    removed,
     busy,
     showDuplicateDialog,
     setShowDuplicateDialog,
@@ -34,14 +33,12 @@ export function DiagramLibraryItem({
     handleRemove,
     handleConfirmDuplicate,
     handleDelete,
-  } = useLibraryItemActions(post.id, post.isPublic, {
+  } = useLibraryItemActions(post.id, isPublic, {
     toggleVisibility: toggleDiagramVisibility,
     removeSaved: removeSavedDiagram,
     duplicate: duplicateDiagram,
     deleteItem: deleteDiagram,
   });
-
-  if (removed) return null;
 
   return (
     <>

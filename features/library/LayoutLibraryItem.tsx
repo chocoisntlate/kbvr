@@ -24,9 +24,8 @@ export function LayoutLibraryItem({
   isOwned: boolean;
   isDefault: boolean;
 }) {
+  const { isPublic } = post;
   const {
-    isPublic,
-    removed,
     busy,
     showDuplicateDialog,
     setShowDuplicateDialog,
@@ -37,14 +36,12 @@ export function LayoutLibraryItem({
     handleConfirmDuplicate,
     handleDelete,
     run,
-  } = useLibraryItemActions(post.id, post.isPublic, {
+  } = useLibraryItemActions(post.id, isPublic, {
     toggleVisibility: toggleLayoutVisibility,
     removeSaved: removeSavedLayout,
     duplicate: duplicateLayout,
     deleteItem: deleteLayout,
   });
-
-  if (removed) return null;
 
   const handleSetDefault = () => run(() => setDefaultLayout(post.id));
 
