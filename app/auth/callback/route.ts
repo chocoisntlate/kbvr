@@ -4,14 +4,22 @@ import { createClient } from "@/utils/supabase/server";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const next = request.nextUrl.searchParams.get("next") ?? "/";
+  // Only ever continue within this site.
+  const next = new URL(
+    request.nextUrl.searchParams.get("next") ?? "/",
+    request.url,
+  );
+  const target =
+    next.origin === new URL(request.url).origin
+      ? next
+      : new URL("/", request.url);
 
   if (code) {
     const supabase = createClient(await cookies());
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(new URL(next, request.url));
+      return NextResponse.redirect(target);
     }
   }
 
