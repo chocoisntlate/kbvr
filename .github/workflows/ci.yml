@@ -59,3 +59,19 @@ jobs:
         with:
           name: bench-results
           path: bench-results/
+
+  # Database rules and server actions, against a real local Supabase with every
+  # migration applied.
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npx supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,postgres-meta,supavisor
+      - run: npm run test:integration
