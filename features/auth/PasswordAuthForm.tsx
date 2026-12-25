@@ -35,17 +35,11 @@ export function PasswordAuthForm() {
               username,
               password,
               email: email.trim(),
-              origin: window.location.origin,
             })
           : await signInWithUsername(username, password);
 
       if (!result.ok) {
         setError(result.error);
-      } else if (result.needsConfirmation) {
-        setMode("sign-in");
-        setNotice(
-          "Check your email and click the link to confirm your account, then sign in.",
-        );
       } else {
         // The session cookie was set on the server, which the browser's
         // Supabase client doesn't notice. A full page load makes it re-read it.

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/utils/supabase/server";
+import { revokeUnprovenPassword } from "@/features/auth/revokeUnprovenPassword";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -19,11 +20,16 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(target);
+      try {
+        await revokeUnprovenPassword(supabase);
+        return NextResponse.redirect(target);
+      } catch (err) {
+        // Don't leave the owner sharing the account; signing in again retries.
+        console.error(err);
+        await supabase.auth.signOut({ scope: "local" });
+      }
     }
   }
 
-  // Also reached when an email link is opened in another browser: the address
-  // is confirmed by then, so signing in is the next step.
   return NextResponse.redirect(new URL("/login", request.url));
 }

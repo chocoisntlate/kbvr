@@ -22,21 +22,15 @@ test.afterAll(async () => {
   if (profile) await adminClient().auth.admin.deleteUser(profile.id);
 });
 
-test("sign-up waits for the email to be confirmed", async ({ page }) => {
+test("sign-up signs you in straight away", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("button", { name: "Create account" }).first().click();
   await page.getByPlaceholder("Email", { exact: true }).fill(email);
   await page.getByPlaceholder("Username").fill(username);
   await page.getByPlaceholder("Password").fill(`pw-${suffix}`);
   await page.getByPlaceholder("Password").press("Enter");
-  await expect(page.getByText(/Check your email/)).toBeVisible();
 
-  const profile = await findProfile();
-  const { data } = await adminClient().auth.admin.getUserById(profile!.id);
-  expect(data.user!.email_confirmed_at).toBeFalsy();
-
-  // Not signed in yet, and the password alone is not enough.
-  await page.getByPlaceholder("Password").fill(`pw-${suffix}`);
-  await page.getByPlaceholder("Password").press("Enter");
-  await expect(page.getByText("Incorrect username or password.")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(page.getByRole("link", { name: username })).toBeVisible();
 });
