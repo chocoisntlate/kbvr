@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { formatIssues } from "../spec/formatIssues";
 
 /**
  * Reads a JSON file, validates it against `schema` (the same schemas the JSON
@@ -31,10 +32,7 @@ export function importJsonFile<T>({
 
     const result = schema.safeParse(json);
     if (!result.success) {
-      const issues = result.error.issues
-        .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
-        .join("; ");
-      onError(`Invalid ${kind}: ${issues}`);
+      onError(`Invalid ${kind}: ${formatIssues(result.error)}`);
       return;
     }
     onLoad(result.data);

@@ -9,7 +9,7 @@ export type EditableShortcut = {
   modifierKeys: string; // e.g. "ctrl shift" — held down with the trigger key, order doesn't matter
   triggerKey: string; // the key that completes the combo; also the key the description displays on
   description: string; // multiline text
-  tags?: string; // space or comma separated
+  tags?: string; // comma separated, so a tag can contain spaces
   mode?: string;
 };
 
@@ -63,7 +63,7 @@ export function normalizeShortcut(input: EditableShortcut): Shortcut {
   const keys = parseKeys(input.modifierKeys, input.triggerKey);
 
   const tags = input.tags
-    ?.split(/[,\s]+/)
+    ?.split(",")
     .map((t) => t.trim())
     .filter(Boolean);
 
@@ -86,6 +86,7 @@ export function validateShortcut(
     index: number;
     draft: EditableShortcut[];
     validKeyIds: Set<string>;
+    modes: string[] | undefined; // the diagram's declared modes
   },
 ): ValidationResult {
   /* modifier count */
@@ -109,6 +110,18 @@ export function validateShortcut(
       success: false,
       errors: {
         [field]: `Unknown key ID: "${invalidKey}"`,
+      },
+    };
+  }
+
+  /* mode: same rule as DiagramSchema, reported on the field that caused it */
+  if (normalized.mode && !ctx.modes?.includes(normalized.mode)) {
+    return {
+      success: false,
+      errors: {
+        mode: ctx.modes?.length
+          ? `Unknown mode. Use one of: ${ctx.modes.join(", ")}`
+          : 'This diagram has no modes. Add them to "modes" in the JSON editor first.',
       },
     };
   }

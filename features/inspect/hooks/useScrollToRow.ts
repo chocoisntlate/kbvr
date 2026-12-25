@@ -27,5 +27,5 @@ export function useScrollToRow() {
     }
   }, []);
 
-  return { rowRefs, scrollToRow, setRowRef };
+  return { scrollToRow, setRowRef };
 }

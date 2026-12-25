@@ -27,7 +27,7 @@ export default defineConfig({
         "features/account/validation.ts",
       ],
       reporter: ["text", "html", "json-summary"],
-      // Write the report even while the pinned-bug tests fail on purpose.
+      // Write the report even when a test fails.
       reportOnFailure: true,
       // LO3 3.2 adequacy target: at least 80% of branches in each module.
       thresholds: { perFile: true, branches: 80 },

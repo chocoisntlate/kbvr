@@ -1,13 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import useSWR from "swr";
-import useSWRInfinite from "swr/infinite";
-import {
-  searchPostsAction,
-  getBrowseLayoutFlagsAction,
-  getBrowseDiagramFlagsAction,
-} from "@/features/posts/readActions";
+import { useState, useTransition } from "react";
+import { searchPostsAction } from "@/features/posts/readActions";
 import type { SearchPostsResult } from "@/features/posts/queries";
 import { DiagramPostCard } from "./DiagramPostCard";
 import { LayoutPostCard } from "./LayoutPostCard";
@@ -17,74 +11,42 @@ import { DiagramPostSummary, LayoutPostSummary } from "@/features/posts/types";
 type LayoutFlags = { savedLayoutIds: string[]; defaultLayoutId: string | null };
 type DiagramFlags = { savedDiagramIds: string[] };
 
+/** The first page and the flags come from the server; "Load more" adds to it. */
 export function BrowseResultsList({
   activeType,
   q,
-  initialPage,
-  initialLayoutFlags,
-  initialDiagramFlags,
+  firstPage,
+  layoutFlags,
+  diagramFlags,
 }: {
   activeType: "diagram" | "layout";
   q: string;
-  initialPage: SearchPostsResult;
-  initialLayoutFlags?: LayoutFlags;
-  initialDiagramFlags?: DiagramFlags;
+  firstPage: SearchPostsResult;
+  layoutFlags?: LayoutFlags;
+  diagramFlags?: DiagramFlags;
 }) {
-  type BrowseKey = readonly ["browse", "diagram" | "layout", string, number];
+  // app/browse/page.tsx remounts this list for every new type or search.
+  const [morePages, setMorePages] = useState<SearchPostsResult[]>([]);
+  const [loadingMore, startLoadingMore] = useTransition();
 
-  const { data, size, setSize, isValidating } =
-    useSWRInfinite<SearchPostsResult>(
-      (
-        pageIndex,
-        previousPageData: SearchPostsResult | null,
-      ): BrowseKey | null => {
-        if (previousPageData && !previousPageData.hasMore) return null;
-        return ["browse", activeType, q, pageIndex];
-      },
-      ([, type, query, page]: BrowseKey) =>
-        searchPostsAction(type, query, page),
-      { fallbackData: [initialPage], revalidateFirstPage: false },
-    );
+  const pages = [firstPage, ...morePages];
+  // Keyed by id: a post added since can push another onto two pages.
+  const posts = [
+    ...new Map(pages.flatMap((p) => p.posts).map((p) => [p.id, p])).values(),
+  ];
+  const hasMore = pages.at(-1)!.hasMore;
+  const savedLayoutIds = new Set(layoutFlags?.savedLayoutIds);
+  const savedDiagramIds = new Set(diagramFlags?.savedDiagramIds);
 
-  // useSWRInfinite doesn't reset `size` when the key deps change, so a
-  // stale `size` would try to refetch several pages for a new search term.
-  // Compare against the previous activeType/q (rather than a one-shot
-  // "first render" flag) so it only resets on an actual change, and is
-  // immune to React Strict Mode's dev-only double-invoking of mount
-  // effects, which would otherwise still fire this on every remount.
-  const prevKeyRef = useRef({ activeType, q });
-  useEffect(() => {
-    if (
-      prevKeyRef.current.activeType === activeType &&
-      prevKeyRef.current.q === q
-    ) {
-      return;
-    }
-    prevKeyRef.current = { activeType, q };
-    setSize(1);
-  }, [activeType, q, setSize]);
-
-  const { data: layoutFlags } = useSWR<LayoutFlags>(
-    activeType === "layout" ? ["browse-layout-flags"] : null,
-    () => getBrowseLayoutFlagsAction(),
-    initialLayoutFlags ? { fallbackData: initialLayoutFlags } : undefined,
-  );
-
-  const { data: diagramFlags } = useSWR<DiagramFlags>(
-    activeType === "diagram" ? ["browse-diagram-flags"] : null,
-    () => getBrowseDiagramFlagsAction(),
-    initialDiagramFlags ? { fallbackData: initialDiagramFlags } : undefined,
-  );
-
-  const posts = (data ?? []).flatMap((p) => p.posts);
-  const hasMore = data?.at(-1)?.hasMore ?? false;
-  const savedLayoutIds = new Set(layoutFlags?.savedLayoutIds ?? []);
-  const defaultLayoutId = layoutFlags?.defaultLayoutId ?? null;
-  const savedDiagramIds = new Set(diagramFlags?.savedDiagramIds ?? []);
+  const loadMore = () =>
+    startLoadingMore(async () => {
+      const next = await searchPostsAction(activeType, q, pages.length);
+      setMorePages((prev) => [...prev, next]);
+    });
 
   return (
     <div className="flex flex-col gap-4">
-      {posts.length === 0 && !isValidating && (
+      {posts.length === 0 && (
         <p className="text-sm text-neutral-500 dark:text-neutral-400">
           No public {activeType}s found.
         </p>
@@ -102,17 +64,17 @@ export function BrowseResultsList({
               key={post.id}
               post={post}
               isSaved={savedLayoutIds.has(post.id)}
-              isDefault={defaultLayoutId === post.id}
+              isDefault={layoutFlags?.defaultLayoutId === post.id}
             />
           ))}
 
       {hasMore && (
         <Button
           className="self-center"
-          onClick={() => setSize(size + 1)}
-          disabled={isValidating}
+          onClick={loadMore}
+          disabled={loadingMore}
         >
-          {isValidating ? "Loading…" : "Load more"}
+          {loadingMore ? "Loading…" : "Load more"}
         </Button>
       )}
     </div>

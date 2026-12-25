@@ -19,7 +19,12 @@ export function ImportMenuButton({
   /** Called with a message when an import fails, and with null when one succeeds. */
   onImportError: (message: string | null) => void;
 }) {
-  const { setKeyDiagram, setKeyLayout } = useKeyboardContent();
+  const {
+    setKeyDiagram,
+    setKeyLayout,
+    setCurrentDiagramMeta,
+    setCurrentLayoutMeta,
+  } = useKeyboardContent();
 
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -70,6 +75,8 @@ export function ImportMenuButton({
               schema: DiagramSchema,
               onLoad: (data) => {
                 setKeyDiagram(data);
+                // No longer the open post, so Save must not overwrite it.
+                setCurrentDiagramMeta(null);
                 onImportError(null);
               },
               onError: onImportError,
@@ -92,6 +99,7 @@ export function ImportMenuButton({
               schema: LayoutSchema,
               onLoad: (data) => {
                 setKeyLayout(data);
+                setCurrentLayoutMeta(null);
                 onImportError(null);
               },
               onError: onImportError,

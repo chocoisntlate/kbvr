@@ -35,7 +35,6 @@ export const createClient = (
 export type AuthUser = {
   id: string;
   email: string | null;
-  fullName: string | null;
 };
 
 export type ServerAuthContext = {
@@ -60,13 +59,11 @@ export const getServerAuthContext = cache(
       const { data } = await supabase.auth.getClaims();
       const claims = data?.claims;
       if (!claims?.sub) return { supabase, user: null };
-      const fullName = claims.user_metadata?.full_name;
       return {
         supabase,
         user: {
           id: claims.sub,
           email: claims.email ?? null,
-          fullName: typeof fullName === "string" ? fullName : null,
         },
       };
     } catch (err) {

@@ -83,7 +83,7 @@ export function PostCard({
           )}{" "}
           · {new Date(createdAt).toLocaleDateString()}
         </p>
-        <div className="flex gap-2">{actions}</div>
+        <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
     </MetadataCard>
   );

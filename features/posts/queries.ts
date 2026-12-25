@@ -278,38 +278,24 @@ export async function getDefaultLayout(): Promise<LayoutPost | null> {
   });
 }
 
-// Full `data` is required here: app/account/page.tsx's export-everything
-// feature round-trips these straight into a downloadable JSON file. Use
-// getUserOwnedDiagramSummaries/getUserOwnedLayoutSummaries below for list
-// views (library) that only render name/description/counts.
-export async function getUserOwnedDiagrams(): Promise<DiagramPost[]> {
-  return safely([], async () => {
-    const { supabase, user } = await getServerContext();
-    if (!user) return [];
+/*
+ * Export only. Deliberately not wrapped in safely(): an empty file that looks
+ * like a backup is worse than an error.
+ * shortcut: PostgREST returns at most 1000 rows, page when someone owns more.
+ */
+export async function getOwnedPostData<T>(
+  table: "diagrams" | "layouts",
+): Promise<T[]> {
+  const { supabase, user } = await getServerAuthContext();
+  if (!supabase || !user) throw new Error("You must be signed in to do this.");
 
-    const { data, error } = await supabase
-      .from("diagrams")
-      .select("*")
-      .eq("owner_id", user.id)
-      .order("updated_at", { ascending: false });
-    if (error) throw error;
-    return (data as PostRow[]).map((row) => mapRow<Diagram>(row));
-  });
-}
-
-export async function getUserOwnedLayouts(): Promise<LayoutPost[]> {
-  return safely([], async () => {
-    const { supabase, user } = await getServerContext();
-    if (!user) return [];
-
-    const { data, error } = await supabase
-      .from("layouts")
-      .select("*")
-      .eq("owner_id", user.id)
-      .order("updated_at", { ascending: false });
-    if (error) throw error;
-    return (data as PostRow[]).map((row) => mapRow<Layout>(row));
-  });
+  const { data, error } = await supabase
+    .from(table)
+    .select("data")
+    .eq("owner_id", user.id)
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  return data.map((row) => row.data as T);
 }
 
 export async function getUserOwnedDiagramSummaries(): Promise<
@@ -467,42 +453,28 @@ export async function getPublicPostsByDisplayName(
   return safely(null, async () => {
     const { supabase } = await getServerContext();
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id")
-      .ilike("display_name", displayName)
-      .maybeSingle();
+    // Exact match: names may contain "_" and "%", which are wildcards in ILIKE.
+    // shortcut: newest 100 of each, paginate when someone publishes more.
+    const publicPostsIn = (table: "diagrams" | "layouts") =>
+      supabase
+        .from(table)
+        .select(LIST_COLUMNS[table])
+        .eq("is_public", true)
+        .eq("owner_display_name", displayName)
+        .order("created_at", { ascending: false })
+        .limit(100);
 
-    const diagramsQuery = supabase
-      .from("diagrams")
-      .select(LIST_COLUMNS.diagrams)
-      .eq("is_public", true)
-      .order("created_at", { ascending: false });
-    const layoutsQuery = supabase
-      .from("layouts")
-      .select(LIST_COLUMNS.layouts)
-      .eq("is_public", true)
-      .order("created_at", { ascending: false });
-
-    // Most accounts are found via `profiles`, but the seed account created by
-    // scripts/seedDefaults.ts never gets a profile row — fall back to the
-    // denormalized owner_display_name so its posts still resolve here too.
     const [
       { data: diagrams, error: diagramsError },
       { data: layouts, error: layoutsError },
-    ] = profile
-      ? await Promise.all([
-          diagramsQuery.eq("owner_id", profile.id),
-          layoutsQuery.eq("owner_id", profile.id),
-        ])
-      : await Promise.all([
-          diagramsQuery.ilike("owner_display_name", displayName),
-          layoutsQuery.ilike("owner_display_name", displayName),
-        ]);
+    ] = await Promise.all([
+      publicPostsIn("diagrams"),
+      publicPostsIn("layouts"),
+    ]);
     if (diagramsError) throw diagramsError;
     if (layoutsError) throw layoutsError;
 
-    if (!profile && diagrams.length === 0 && layouts.length === 0) return null;
+    if (diagrams.length === 0 && layouts.length === 0) return null;
 
     return {
       diagrams: (diagrams as unknown as DiagramListRow[]).map(

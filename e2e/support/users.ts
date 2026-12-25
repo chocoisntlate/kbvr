@@ -64,4 +64,5 @@ export async function signIn(page: Page, user: E2EUser) {
   // submit the form directly.
   await page.getByPlaceholder("Password").press("Enter");
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 }

@@ -7,6 +7,10 @@ export const DisplayNameSchema = z
   .trim()
   .min(1, "Display name cannot be empty")
   .max(30, "Display name is too long")
+  // Sign-in treats anything with an "@" as an email.
+  .refine((name) => !name.includes("@"), {
+    message: "Display name cannot contain @",
+  })
   .refine((name) => !RESERVED_DISPLAY_NAMES.has(name.toLowerCase()), {
     message: "That display name is reserved",
   });

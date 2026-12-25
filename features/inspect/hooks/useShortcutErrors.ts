@@ -12,14 +12,6 @@ export function useShortcutErrors() {
     });
   }, []);
 
-  const setError = useCallback((index: number, error: FieldErrors) => {
-    setErrors((prev) => ({ ...prev, [index]: error }));
-  }, []);
-
-  const clearAllErrors = useCallback(() => {
-    setErrors({});
-  }, []);
-
   const shiftErrorsAfterDelete = useCallback((deletedIndex: number) => {
     setErrors((prev) => {
       const next: Record<number, FieldErrors> = {};
@@ -36,8 +28,6 @@ export function useShortcutErrors() {
     errors,
     setErrors,
     clearError,
-    setError,
-    clearAllErrors,
     shiftErrorsAfterDelete,
   };
 }

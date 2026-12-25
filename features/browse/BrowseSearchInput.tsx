@@ -19,6 +19,7 @@ export function BrowseSearchInput({
   useFocusShortcut(inputRef);
 
   useEffect(() => {
+    if (value === initialQuery) return; // already what the page shows
     const handle = setTimeout(() => {
       const params = new URLSearchParams();
       params.set("type", type);

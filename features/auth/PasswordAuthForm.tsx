@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { unstable_rethrow } from "next/navigation";
 import { Button } from "@/features/ui/Button";
 import {
   signUpWithPassword,
@@ -39,16 +38,16 @@ export function PasswordAuthForm() {
             })
           : await signInWithUsername(username, password);
 
-      // On success the action itself calls redirect("/"), which Next.js
-      // handles specially and navigates away — this line never runs then.
       if (!result.ok) {
         setError(result.error);
-        setBusy(false);
+      } else {
+        // The session cookie was set on the server, which the browser's
+        // Supabase client doesn't notice. A full page load makes it re-read it.
+        window.location.assign("/");
+        return;
       }
-    } catch (err) {
-      // redirect() throws internally; it must be rethrown here so Next.js
-      // can handle the navigation instead of this treating it as a failure.
-      unstable_rethrow(err);
+      setBusy(false);
+    } catch {
       setError("Something went wrong. Please try again.");
       setBusy(false);
     }
@@ -128,7 +127,8 @@ export function PasswordAuthForm() {
         onChange={(e) => setUsername(e.target.value)}
         placeholder={mode === "sign-up" ? "Username" : "Username or email"}
         autoComplete="username"
-        maxLength={30}
+        // Signing in also accepts an email, which can be longer.
+        maxLength={mode === "sign-up" ? 30 : undefined}
         className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
       />
       <input

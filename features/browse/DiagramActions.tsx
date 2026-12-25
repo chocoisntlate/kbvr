@@ -1,50 +1,36 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { mutate } from "swr";
 import { useAuth } from "@/features/auth/AuthContext";
+import { ActionError } from "@/features/ui/ActionError";
 import { Button } from "@/features/ui/Button";
+import { useRefreshingAction } from "@/features/ui/useRefreshingAction";
 import { saveDiagramReference } from "@/features/posts/actions";
 
 export function DiagramActions({
   diagramId,
   ownerId,
-  initialSaved,
+  isSaved,
 }: {
   diagramId: string;
   ownerId: string;
-  initialSaved: boolean;
+  isSaved: boolean;
 }) {
   const { user } = useAuth();
   const router = useRouter();
-  const [saved, setSaved] = useState(initialSaved);
-  const [busy, setBusy] = useState(false);
+  const { run, busy, error } = useRefreshingAction();
 
   if (user?.id === ownerId) return null;
 
-  const handleSave = async () => {
-    if (!user) {
-      router.push("/login");
-      return;
-    }
-    setBusy(true);
-    try {
-      await saveDiagramReference(diagramId);
-      setSaved(true);
-      await mutate(["browse-diagram-flags"]);
-      mutate(["library", user.id]);
-      router.refresh();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const handleSave = () =>
+    user ? run(() => saveDiagramReference(diagramId)) : router.push("/login");
 
   return (
-    <Button onClick={handleSave} disabled={busy || saved}>
-      {saved ? "Saved" : "Save"}
-    </Button>
+    <>
+      <Button onClick={handleSave} disabled={busy || isSaved}>
+        {isSaved ? "Saved" : "Save"}
+      </Button>
+      <ActionError message={error} />
+    </>
   );
 }

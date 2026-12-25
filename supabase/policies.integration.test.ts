@@ -247,3 +247,78 @@ describe("policy coverage (S2)", () => {
     it("deny", deny);
   });
 });
+
+describe("protected columns", () => {
+  const forged = {
+    is_official: true,
+    save_count: 9999,
+    owner_display_name: "kbvr",
+    created_at: "2099-01-01",
+  };
+
+  describe.each(["diagrams", "layouts"] as const)("%s", (table) => {
+    const posts = () => (table === "diagrams" ? diagramsA : layoutsA);
+    const makeData = table === "diagrams" ? makeDiagram : makeLayout;
+
+    it.each(Object.entries(forged))(
+      "cannot write %s",
+      async (column, value) => {
+        const { error: insertError } = await userA.client
+          .from(table)
+          .insert({ owner_id: userA.id, data: makeData(), [column]: value });
+        expect(insertError?.code).toBe("42501");
+
+        const { error: updateError } = await userA.client
+          .from(table)
+          .update({ [column]: value })
+          .eq("id", posts().publicId);
+        expect(updateError?.code).toBe("42501");
+      },
+    );
+
+    it("rejects data without the expected shape", async () => {
+      const { error } = await userA.client
+        .from(table)
+        .insert({ owner_id: userA.id, data: { name: "broken" } });
+      expect(error?.code).toBe("23514");
+    });
+
+    it("takes the author name from the profile and follows renames", async () => {
+      const { data: row, error } = await userB.client
+        .from(table)
+        .insert({ owner_id: userB.id, data: makeData() })
+        .select("id, owner_display_name")
+        .single();
+      expect(error).toBeNull();
+      expect(row!.owner_display_name).toBe(displayNameB);
+
+      const rename = async (display_name: string) => {
+        const { error } = await userB.client
+          .from("profiles")
+          .upsert({ id: userB.id, display_name });
+        expect(error).toBeNull();
+      };
+      const renamed = `r-${randomUUID().slice(0, 8)}`;
+      await rename(renamed);
+      const { data: after } = await adminClient()
+        .from(table)
+        .select("owner_display_name")
+        .eq("id", row!.id)
+        .single();
+      expect(after!.owner_display_name).toBe(renamed);
+      await rename(displayNameB);
+    });
+  });
+
+  it("cannot write login_email or take the reserved name", async () => {
+    const update = (values: object) =>
+      userB.client.from("profiles").update(values).eq("id", userB.id);
+
+    expect((await update({ login_email: userA.email })).error?.code).toBe(
+      "42501",
+    );
+    expect((await update({ display_name: " KBVR " })).error?.code).toBe(
+      "23514",
+    );
+  });
+});
