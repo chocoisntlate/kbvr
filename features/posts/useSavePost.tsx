@@ -10,11 +10,9 @@ import { VisibilityDialog, ForkChoiceDialog } from "./SaveDialog";
 import {
   saveNewDiagram,
   updateDiagram,
-  duplicateDiagram,
   saveDiagramReference,
   saveNewLayout,
   updateLayout,
-  duplicateLayout,
   saveLayoutReference,
 } from "./actions";
 
@@ -66,8 +64,7 @@ export function useSavePost(props: SavePostProps) {
       }
       return;
     }
-    if (alreadySavedReference) return;
-    setStep("fork-choice");
+    setStep(alreadySavedReference ? "visibility-fork" : "fork-choice");
   };
 
   const handleConfirmNew = async (isPublic: boolean) => {
@@ -101,6 +98,8 @@ export function useSavePost(props: SavePostProps) {
     }
   };
 
+  // Saves what is on screen, not a copy of the stored original, so edits made
+  // before choosing "Save as duplicate" are kept.
   const handleConfirmFork = async (isPublic: boolean) => {
     if (!meta) return;
     setStep(null);
@@ -108,8 +107,8 @@ export function useSavePost(props: SavePostProps) {
     try {
       const result =
         kind === "diagram"
-          ? await duplicateDiagram(meta.id, isPublic)
-          : await duplicateLayout(meta.id, isPublic);
+          ? await saveNewDiagram(props.data, isPublic, meta.id)
+          : await saveNewLayout(props.data, isPublic, meta.id);
       onMetaChange(result);
       setStatus("idle");
     } catch (err) {
@@ -118,11 +117,12 @@ export function useSavePost(props: SavePostProps) {
     }
   };
 
-  const label = alreadySavedReference
-    ? "Saved"
-    : status === "saving"
+  const label =
+    status === "saving"
       ? "Saving…"
-      : "Save";
+      : alreadySavedReference
+        ? "Save Copy"
+        : "Save";
 
   const dialog =
     step === "visibility-new" ? (
@@ -149,7 +149,7 @@ export function useSavePost(props: SavePostProps) {
   return {
     label,
     status,
-    isDisabled: status === "saving" || alreadySavedReference,
+    isDisabled: status === "saving",
     handleClick,
     dialog,
   };

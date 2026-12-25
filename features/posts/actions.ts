@@ -184,8 +184,9 @@ async function removeSavedReference(
 export async function saveNewDiagram(
   data: Diagram,
   isPublic: boolean,
+  forkedFromId?: string,
 ): Promise<PostMeta> {
-  return insertPost("diagrams", DiagramSchema, data, isPublic);
+  return insertPost("diagrams", DiagramSchema, data, isPublic, forkedFromId);
 }
 
 export async function updateDiagram(id: string, data: Diagram): Promise<void> {
@@ -223,8 +224,9 @@ export async function deleteDiagram(id: string): Promise<void> {
 export async function saveNewLayout(
   data: Layout,
   isPublic: boolean,
+  forkedFromId?: string,
 ): Promise<PostMeta> {
-  return insertPost("layouts", LayoutSchema, data, isPublic);
+  return insertPost("layouts", LayoutSchema, data, isPublic, forkedFromId);
 }
 
 export async function updateLayout(id: string, data: Layout): Promise<void> {

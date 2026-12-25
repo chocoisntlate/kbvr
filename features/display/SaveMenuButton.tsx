@@ -36,16 +36,16 @@ export function SaveMenuButton() {
   const diagramLabel =
     diagramSave.status === "error"
       ? "Diagram Save Failed"
-      : diagramSave.label === "Saved"
-        ? "Diagram Saved"
+      : diagramSave.label === "Save Copy"
+        ? "Save Diagram Copy"
         : diagramSave.label === "Saving…"
           ? "Saving Diagram…"
           : "Save Diagram";
   const layoutLabel =
     layoutSave.status === "error"
       ? "Layout Save Failed"
-      : layoutSave.label === "Saved"
-        ? "Layout Saved"
+      : layoutSave.label === "Save Copy"
+        ? "Save Layout Copy"
         : layoutSave.label === "Saving…"
           ? "Saving Layout…"
           : "Save Layout";

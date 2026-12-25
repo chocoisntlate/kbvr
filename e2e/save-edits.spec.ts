@@ -1,0 +1,56 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { makeDiagram } from "../test/builders";
+import { openSaveMenu } from "./support/editor";
+import {
+  adminClient,
+  createE2EUser,
+  deleteE2EUser,
+  signIn,
+  type E2EUser,
+} from "./support/users";
+
+let me: E2EUser;
+let other: E2EUser;
+
+test.beforeEach(async () => {
+  [me, other] = await Promise.all([createE2EUser(), createE2EUser()]);
+});
+
+test.afterEach(async () => {
+  await Promise.all([deleteE2EUser(me), deleteE2EUser(other)]);
+});
+
+async function openDiagramOf(page: Page, owner: E2EUser, name: string) {
+  const { data, error } = await adminClient()
+    .from("diagrams")
+    .insert({ owner_id: owner.id, data: makeDiagram({ name }) })
+    .select("id")
+    .single();
+  if (error) throw error;
+  await signIn(page, me);
+  await page.goto(`/editor?diagram=${data.id}`);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+}
+
+async function myDiagramNames() {
+  const { data } = await adminClient()
+    .from("diagrams")
+    .select("name")
+    .eq("owner_id", me.id);
+  return data!.map((row) => row.name).sort();
+}
+
+test("duplicating someone else's diagram keeps my edits", async ({ page }) => {
+  await openDiagramOf(page, other, "Theirs");
+  await page.getByRole("button", { name: /^Show JSON/ }).click();
+  const editor = page.locator("textarea");
+  await editor.fill(JSON.stringify(makeDiagram({ name: "My edit" })));
+  await editor.blur();
+
+  await (await openSaveMenu(page)).click();
+  await page.getByRole("button", { name: "Save as duplicate" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect.poll(myDiagramNames).toEqual(["My edit"]);
+});
