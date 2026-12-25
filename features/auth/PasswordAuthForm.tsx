@@ -133,7 +133,8 @@ export function PasswordAuthForm() {
         onChange={(e) => setUsername(e.target.value)}
         placeholder={mode === "sign-up" ? "Username" : "Username or email"}
         autoComplete="username"
-        maxLength={30}
+        // Signing in also accepts an email, which can be longer.
+        maxLength={mode === "sign-up" ? 30 : undefined}
         className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
       />
       <input
