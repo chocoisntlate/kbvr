@@ -74,15 +74,35 @@ export function KeybindForm({
 
   return (
     <div className="mt-3 flex flex-col gap-3">
-      <Field label="Keys" error={errors.keys}>
+      <Field
+        label="Keys"
+        hint={
+          <>
+            Type the keys to hold first, like{" "}
+            <b className="font-medium">ctrl-left + shift-left</b>. Leave empty
+            if the combination is just the key itself.
+          </>
+        }
+        error={errors.keys}
+      >
         {(props) => (
-          <input
-            {...props}
-            autoComplete="off"
-            className={INPUT}
-            value={fields.keys}
-            onChange={(e) => change({ keys: e.target.value })}
-          />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input
+              {...props}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              className={`${INPUT} min-w-0 flex-1 basis-40`}
+              value={fields.heldKeys}
+              onChange={(e) => change({ heldKeys: e.target.value })}
+            />
+            <span className="flex max-w-full items-center gap-1.5">
+              +
+              <span className="min-w-0 cursor-not-allowed rounded bg-soft px-2.5 py-1.5 wrap-anywhere text-mute">
+                {fields.lastKey}
+              </span>
+            </span>
+          </div>
         )}
       </Field>
       <Field
@@ -172,10 +192,12 @@ export function KeybindForm({
 
 function Field({
   label,
+  hint,
   error,
   children,
 }: {
   label: string;
+  hint?: ReactNode;
   error?: string;
   children: (props: {
     id: string;
@@ -185,15 +207,26 @@ function Field({
 }) {
   const id = useId();
   return (
-    <div>
+    <div className="group">
       <label htmlFor={id} className="mb-1 block font-medium">
         {label}
       </label>
       {children({
         id,
         "aria-invalid": !!error,
-        "aria-describedby": error ? `${id}-error` : undefined,
+        "aria-describedby":
+          [hint && `${id}-hint`, error && `${id}-error`]
+            .filter(Boolean)
+            .join(" ") || undefined,
       })}
+      {hint && (
+        <p
+          id={`${id}-hint`}
+          className="mt-1 hidden text-mute group-focus-within:block"
+        >
+          {hint}
+        </p>
+      )}
       {error && (
         <p id={`${id}-error`} role="alert" className="mt-1 text-danger">
           {error}.

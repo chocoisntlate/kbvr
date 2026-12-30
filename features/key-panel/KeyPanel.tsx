@@ -144,7 +144,8 @@ export function KeyPanel() {
         </p>
       ) : (
         <>
-          <p className="mt-1 text-mute">
+          <p className="mt-1 wrap-anywhere text-mute">Key ID: {selectedKey}</p>
+          <p className="text-mute">
             {ownKeybinds.length}{" "}
             {ownKeybinds.length === 1 ? "keybind" : "keybinds"}
             {pressedKeys.size > 1 &&
@@ -161,7 +162,6 @@ export function KeyPanel() {
                   description: [],
                   mode: activeMode ?? undefined,
                 },
-                labels,
               )}
               labels={labels}
               modes={modes}

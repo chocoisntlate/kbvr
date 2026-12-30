@@ -34,7 +34,7 @@ function validate(
   others: Shortcut[] = [],
 ) {
   const result = validateShortcut(
-    makeEditable({ keys: "T", ...overrides }),
+    makeEditable({ lastKey: "t", ...overrides }),
     labels,
     others,
   );
@@ -44,29 +44,33 @@ function validate(
 
 describe("keys", () => {
   it.each([
-    ["Ctrl + T", ["ctrl-left", "t"]],
-    ["ctrl t", ["ctrl-left", "t"]],
-    ["Ctrl+T", ["ctrl-left", "t"]],
-    ["shift-right + t", ["shift-right", "t"]],
-    ["Ctrl + Num Lock", ["ctrl-left", "num"]],
-    ["Ctrl + +", ["ctrl-left", "plus"]],
-  ])("reads %s", (keys, expected) => {
-    expect(validate({ keys }).data?.keys).toEqual(expected);
+    ["", ["t"]],
+    ["Ctrl", ["ctrl-left", "t"]],
+    ["ctrl shift", ["ctrl-left", "shift-left", "t"]],
+    ["Ctrl+Shift", ["ctrl-left", "shift-left", "t"]],
+    ["shift-right", ["shift-right", "t"]],
+    ["Ctrl + Num Lock", ["ctrl-left", "num", "t"]],
+    ["Ctrl + +", ["ctrl-left", "plus", "t"]],
+  ])("reads %j held before the last key", (heldKeys, expected) => {
+    expect(validate({ heldKeys }).data?.keys).toEqual(expected);
   });
 
   it.each([
-    "",
-    "Hyper + T",
-    "T + T",
-    "Ctrl + Shift + shift-right + num + + + T",
-  ])("rejects %j", (keys) => {
-    expect(validate({ keys }).errors.keys).toBeDefined();
+    ["Hyper", 'no key called "Hyper"'],
+    ["Ctrl + T", "already the last key"],
+    ["Ctrl + Ctrl", "listed twice"],
+    ["Ctrl + Shift + shift-right + num + +", "at most 4"],
+  ])("rejects %j", (heldKeys, message) => {
+    expect(validate({ heldKeys }).errors.keys).toContain(message);
   });
 
-  it("reads back what it writes, also for keys that share a label", () => {
+  it("writes key IDs and reads them back", () => {
     const keys = ["ctrl-left", "shift-right", "num", "plus"];
-    const editable = toEditable(makeShortcut({ keys }), labels);
-    expect(editable.keys).toBe("Ctrl + shift-right + Num Lock + +");
+    const editable = toEditable(makeShortcut({ keys }));
+    expect(editable).toMatchObject({
+      heldKeys: "ctrl-left + shift-right + num",
+      lastKey: "plus",
+    });
     expect(validate(editable).data?.keys).toEqual(keys);
   });
 });
@@ -78,14 +82,14 @@ describe("duplicates", () => {
   });
 
   it("rejects the same keys in another order", () => {
-    const { errors } = validate({ keys: "Shift + Ctrl + T", mode: "normal" }, [
+    const { errors } = validate({ heldKeys: "Shift + Ctrl", mode: "normal" }, [
       other,
     ]);
     expect(errors.keys).toBeDefined();
   });
 
   it("allows the same keys in another mode", () => {
-    expect(validate({ keys: "Shift + Ctrl + T" }, [other]).data).toBeDefined();
+    expect(validate({ heldKeys: "Shift + Ctrl" }, [other]).data).toBeDefined();
   });
 });
 

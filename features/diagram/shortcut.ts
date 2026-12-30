@@ -3,12 +3,13 @@ import { Layout } from "../spec/layoutSchema";
 
 /** A shortcut as the text in the key panel's form. */
 export type EditableShortcut = {
-  keys: string; // e.g. "Ctrl + Shift + T"; the last key completes the shortcut
+  heldKeys: string; // e.g. "ctrl-left + shift-left"; empty for none
+  lastKey: string; // ID of the key that completes the shortcut; not editable
   description: string; // one action per line
   mode: string; // empty for no mode
 };
 
-export type FieldErrors = Partial<Record<keyof EditableShortcut, string>>;
+export type FieldErrors = Partial<Record<keyof Shortcut, string>>;
 
 export type ValidationResult =
   | { success: true; data: Shortcut }
@@ -59,19 +60,10 @@ function parseKeys(text: string, labels: KeyLabels): string[] {
     .map((name) => findKey(name, labels) ?? name);
 }
 
-export function toEditable(
-  shortcut: Shortcut,
-  labels: KeyLabels,
-): EditableShortcut {
+export function toEditable(shortcut: Shortcut): EditableShortcut {
   return {
-    // A label that would read back as another key ("Shift" on the right) is
-    // written as the key's ID instead.
-    keys: shortcut.keys
-      .map((key) => {
-        const label = labels.get(key);
-        return label && findKey(label, labels) === key ? label : key;
-      })
-      .join(" + "),
+    heldKeys: shortcut.keys.slice(0, -1).join(" + "),
+    lastKey: getDisplayKey(shortcut),
     description: shortcut.description.join("\n"),
     mode: shortcut.mode ?? "",
   };
@@ -82,7 +74,8 @@ export function validateShortcut(
   labels: KeyLabels,
   otherShortcuts: Shortcut[],
 ): ValidationResult {
-  const keys = parseKeys(input.keys, labels);
+  const heldKeys = parseKeys(input.heldKeys, labels);
+  const keys = [...heldKeys, input.lastKey];
   const data: Shortcut = {
     keys,
     description: input.description
@@ -94,21 +87,19 @@ export function validateShortcut(
   const errors: FieldErrors = {};
 
   const unknownKey = keys.find((key) => !labels.has(key));
-  if (keys.length === 0) {
-    errors.keys = "Add at least one key";
-  } else if (unknownKey) {
+  const duplicate = otherShortcuts.find(
+    (other) => other.mode === data.mode && haveSameKeys(other.keys, keys),
+  );
+  if (unknownKey) {
     errors.keys = `There is no key called "${unknownKey}" on this layout`;
+  } else if (heldKeys.includes(input.lastKey)) {
+    errors.keys = `"${input.lastKey}" is already the last key. List only the keys held before it`;
   } else if (new Set(keys).size < keys.length) {
     errors.keys = "The same key is listed twice";
   } else if (keys.length > MAX_KEYS) {
-    errors.keys = `Use at most ${MAX_KEYS} keys`;
-  } else if (
-    otherShortcuts.some(
-      (other) => other.mode === data.mode && haveSameKeys(other.keys, keys),
-    )
-  ) {
-    errors.keys =
-      "Another keybind already uses these keys. Add a line to its description instead";
+    errors.keys = `Hold at most ${MAX_KEYS - 1} keys`;
+  } else if (duplicate) {
+    errors.keys = `A keybind on "${getDisplayKey(duplicate)}" already uses these keys. Add a line to its description instead`;
   }
   if (data.description.length === 0) errors.description = "Add a description";
 
