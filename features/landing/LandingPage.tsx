@@ -71,14 +71,18 @@ export function LandingPage() {
 
         <section>
           <h2 className="text-[17px] font-semibold">Why?</h2>
-          <p className="mt-1 max-w-[65ch]">
-            The main reason is that I wanted a cooler reference for shortcuts
-            that I could refer to, something I could fully customise and change
-            however I wanted. Another reason is that when I want to change
-            default shortcuts for an application, I want some kind of visual to
-            see which keys are taken, how most keys are used, etc. It gives me a
-            good idea and helps me decide.
-          </p>
+          <p className="mt-1">I wanted:</p>
+          <ul className="mt-1 flex max-w-[65ch] list-disc flex-col gap-1 pl-5">
+            <li>
+              A tool that helps me pick custom shortcuts for the applications I
+              use, and visually see which keys are taken and which are still
+              available.
+            </li>
+            <li>
+              A cooler reference for other people&apos;s shortcuts, or the
+              default ones of an application.
+            </li>
+          </ul>
         </section>
       </div>
     </>
