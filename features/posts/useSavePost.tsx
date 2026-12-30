@@ -24,7 +24,7 @@ type SavePostProps =
       onSaved: () => void;
     }
   | {
-      /** Always published as a new post. */
+      /** Always saved as a new post. */
       kind: "layout";
       data: Layout;
       meta?: undefined;
@@ -95,8 +95,8 @@ export function useSavePost(
     }
   };
 
-  // Also saves a duplicate: it sends what is on screen rather than copying the
-  // stored original, so edits made before duplicating are kept.
+  // Also saves a copy: it sends what is on screen rather than copying the
+  // stored original, so edits are kept.
   const handleConfirmNew = (isPublic: boolean) =>
     saveContent(() =>
       kind === "diagram"
@@ -121,11 +121,9 @@ export function useSavePost(
   const dialog = isAskingVisibility && (
     <VisibilityDialog
       title={
-        kind === "layout"
-          ? "Publish this layout"
-          : isSomeoneElses
-            ? "Duplicate this diagram"
-            : "Save this diagram"
+        kind === "layout" || isSomeoneElses
+          ? `Save a copy of this ${kind}`
+          : "Save this diagram"
       }
       onCancel={() => setIsAskingVisibility(false)}
       onConfirm={handleConfirmNew}
@@ -134,7 +132,7 @@ export function useSavePost(
 
   return {
     isSaving,
-    /** So it can be bookmarked, and saving makes a duplicate. */
+    /** So it can be bookmarked, and saving makes a copy. */
     isSomeoneElses,
     isBookmarked: !!user && !!meta?.isSavedByMe,
     handleClick,

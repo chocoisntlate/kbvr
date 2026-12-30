@@ -71,7 +71,7 @@ export function LayoutLibraryItem({
                   onClick={() => setShowDuplicateDialog(true)}
                   disabled={busy}
                 >
-                  Duplicate
+                  Save a copy
                 </Button>
                 <Button onClick={handleRemove} disabled={busy}>
                   Remove
@@ -84,7 +84,7 @@ export function LayoutLibraryItem({
       />
       {showDuplicateDialog && (
         <VisibilityDialog
-          title="Duplicate this layout"
+          title="Save a copy of this layout"
           onCancel={() => setShowDuplicateDialog(false)}
           onConfirm={handleConfirmDuplicate}
         />

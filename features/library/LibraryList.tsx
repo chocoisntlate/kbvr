@@ -52,8 +52,8 @@ export function LibraryList({ diagrams, layouts }: LibraryData) {
       <Section title="Layouts">
         {layouts.length === 0 && (
           <p className="text-mute">
-            No layouts yet. Bookmark one in Browse, or publish your own in the
-            editor.
+            No layouts yet. Bookmark one in Browse, or save your own from the
+            Layout menu in the editor.
           </p>
         )}
         {layouts.length > 0 && filteredLayouts.length === 0 && (

@@ -28,16 +28,20 @@ export function LayoutMenu() {
 
   const showError = (text: string | null) =>
     setNotice(text === null ? null : { text, isError: true });
-  const publish = useSavePost(
+  const copySave = useSavePost(
     {
       kind: "layout",
       data: keyLayout,
       onSaved: () =>
-        setNotice({ text: "Layout saved to your library.", isError: false }),
+        setNotice({
+          text: "A copy of the layout is in your Library.",
+          isError: false,
+        }),
     },
     {
       onError: showError,
-      onSignInNeeded: () => showError("Sign in to publish a layout."),
+      onSignInNeeded: () =>
+        showError("Sign in to save a copy to your Library."),
     },
   );
 
@@ -66,14 +70,14 @@ export function LayoutMenu() {
             onSelect: () => exportJson(keyLayout.name, keyLayout, "keylayout"),
           },
           {
-            label: publish.isSaving ? "Publishing…" : "Publish this layout…",
-            onSelect: publish.handleClick,
-            disabled: publish.isSaving,
+            label: copySave.isSaving ? "Saving…" : "Save a copy to Library…",
+            onSelect: copySave.handleClick,
+            disabled: copySave.isSaving,
           },
         ]}
       />
       {notice && <Notice {...notice} onDismiss={() => setNotice(null)} />}
-      {publish.dialog}
+      {copySave.dialog}
       {isAdding && (
         <AddLayoutDialog
           onCancel={() => setIsAdding(false)}

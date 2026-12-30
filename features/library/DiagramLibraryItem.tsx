@@ -71,7 +71,7 @@ export function DiagramLibraryItem({
                   onClick={() => setShowDuplicateDialog(true)}
                   disabled={busy}
                 >
-                  Duplicate
+                  Save a copy
                 </Button>
                 <Button onClick={handleRemove} disabled={busy}>
                   Remove
@@ -84,7 +84,7 @@ export function DiagramLibraryItem({
       />
       {showDuplicateDialog && (
         <VisibilityDialog
-          title="Duplicate this diagram"
+          title="Save a copy of this diagram"
           onCancel={() => setShowDuplicateDialog(false)}
           onConfirm={handleConfirmDuplicate}
         />

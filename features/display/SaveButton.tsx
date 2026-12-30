@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { useSavePost } from "@/features/posts/useSavePost";
 import { Button } from "@/features/ui/Button";
 import { KeyHint } from "@/features/ui/KeyHint";
+import { isSameDiagram } from "../diagram/isSameDiagram";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 import type { AskFirst } from "./useUnsavedChangesGuard";
 
-/** Saves your own diagram, or bookmarks or duplicates someone else's. */
+/** Saves your own diagram, or bookmarks or copies someone else's. */
 export function SaveButton({
   askFirst,
   onSaveError,
@@ -19,6 +20,7 @@ export function SaveButton({
   const router = useRouter();
   const {
     keyDiagram,
+    savedDiagram,
     setSavedDiagram,
     currentDiagramMeta,
     setCurrentDiagramMeta,
@@ -64,23 +66,25 @@ export function SaveButton({
 
   return (
     <div ref={ref} className="flex gap-1.5">
-      {diagramSave.isSomeoneElses && (
-        <Button
-          onClick={diagramSave.handleBookmark}
-          disabled={diagramSave.isSaving || diagramSave.isBookmarked}
-        >
-          {diagramSave.isBookmarked ? "Bookmarked" : "Bookmark"}
-        </Button>
-      )}
+      {/* A bookmark wouldn't keep the edits. */}
+      {diagramSave.isSomeoneElses &&
+        isSameDiagram(keyDiagram, savedDiagram) && (
+          <Button
+            onClick={diagramSave.handleBookmark}
+            disabled={diagramSave.isSaving || diagramSave.isBookmarked}
+          >
+            {diagramSave.isBookmarked ? "Bookmarked" : "Bookmark"}
+          </Button>
+        )}
       <Button
         tone="primary"
         onClick={diagramSave.handleClick}
         disabled={diagramSave.isSaving}
       >
-        {diagramSave.isSomeoneElses
-          ? "Duplicate"
-          : diagramSave.isSaving
-            ? "Saving…"
+        {diagramSave.isSaving
+          ? "Saving…"
+          : diagramSave.isSomeoneElses
+            ? "Save a copy"
             : "Save"}
         <KeyHint>Ctrl S</KeyHint>
       </Button>
