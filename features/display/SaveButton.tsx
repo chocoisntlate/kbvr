@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useSavePost } from "@/features/posts/useSavePost";
+import { useSaveDiagram } from "@/features/posts/useSaveDiagram";
 import { Button } from "@/features/ui/Button";
 import { KeyHint } from "@/features/ui/KeyHint";
 import { isSameDiagram } from "../diagram/isSameDiagram";
@@ -26,24 +26,17 @@ export function SaveButton({
     setCurrentDiagramMeta,
   } = useKeyboardContent();
 
-  const callbacks = {
+  const diagramSave = useSaveDiagram(keyDiagram, {
+    meta: currentDiagramMeta,
+    onMetaChange: setCurrentDiagramMeta,
+    onSaved: () => setSavedDiagram(keyDiagram),
     onError: onSaveError,
     onSignInNeeded: () =>
       askFirst(() => router.push("/login"), {
         message:
           "You need to sign in first, and leaving this page loses your changes. To keep them, cancel and export them first.",
       }),
-  };
-  const diagramSave = useSavePost(
-    {
-      kind: "diagram",
-      data: keyDiagram,
-      meta: currentDiagramMeta,
-      onMetaChange: setCurrentDiagramMeta,
-      onSaved: () => setSavedDiagram(keyDiagram),
-    },
-    callbacks,
-  );
+  });
 
   const ref = useRef<HTMLDivElement>(null);
 

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useSavePost } from "@/features/posts/useSavePost";
-import { exportJson } from "../display/importExportUtil";
+import { useSaveLayoutCopy } from "@/features/posts/useSaveLayoutCopy";
+import { exportJson } from "./importExportUtil";
 import { MAX_LAYOUTS } from "../spec/diagramSchema";
 import { MenuButton } from "../ui/MenuButton";
 import { ConfirmDialog } from "../ui/Modal";
 import { Notice } from "../ui/Notice";
 import { AddLayoutDialog } from "./AddLayoutDialog";
-import { useKeyboardContent, useKeyboardUI } from "./KeyboardContext";
+import { useKeyboardContent, useKeyboardUI } from "../keyboard/KeyboardContext";
 
 /** Picks which of the diagram's layouts is shown, and what to do with it. */
 export function LayoutMenu() {
@@ -30,24 +30,15 @@ export function LayoutMenu() {
   } | null>(null);
   const { layouts = [] } = keyDiagram;
 
-  const showError = (text: string | null) =>
-    setNotice(text === null ? null : { text, isError: true });
-  const copySave = useSavePost(
-    {
-      kind: "layout",
-      data: keyLayout,
-      onSaved: () =>
-        setNotice({
-          text: "A copy of the layout is in your Library.",
-          isError: false,
-        }),
-    },
-    {
-      onError: showError,
-      onSignInNeeded: () =>
-        showError("Sign in to save a copy to your Library."),
-    },
-  );
+  const copySave = useSaveLayoutCopy(keyLayout, {
+    onError: (text) =>
+      setNotice(text === null ? null : { text, isError: true }),
+    onSaved: () =>
+      setNotice({
+        text: "A copy of the layout is in your Library.",
+        isError: false,
+      }),
+  });
 
   return (
     <div className="flex flex-col items-end gap-1.5">

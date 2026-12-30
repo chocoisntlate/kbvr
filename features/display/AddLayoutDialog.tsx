@@ -10,7 +10,7 @@ import {
 } from "@/features/posts/readActions";
 import type { LayoutPostSummary } from "@/features/posts/types";
 import { isSupabaseConfigured } from "@/utils/supabase/config";
-import { importJsonFile } from "../display/importExportUtil";
+import { importJsonFile } from "./importExportUtil";
 import { LayoutSchema, type Layout } from "../spec/layoutSchema";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";

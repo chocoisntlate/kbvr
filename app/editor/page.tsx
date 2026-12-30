@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { EditorHeader } from "@/features/display/EditorHeader";
 import { JsonPanel } from "@/features/display/JsonPanel";
 import { Keyboard } from "@/features/keyboard/Keyboard";
-import { LayoutMenu } from "@/features/keyboard/LayoutMenu";
+import { LayoutMenu } from "@/features/display/LayoutMenu";
 import { ModeTabs } from "@/features/keyboard/ModeTabs";
 import { EditorSession } from "@/features/keyboard/EditorSession";
 import { editorSource } from "@/features/keyboard/editorSource";
