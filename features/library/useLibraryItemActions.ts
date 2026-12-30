@@ -44,6 +44,5 @@ export function useLibraryItemActions(
     handleRemove,
     handleConfirmDuplicate,
     handleDelete,
-    run,
   };
 }

@@ -60,7 +60,8 @@ export function LandingPage() {
           </p>
           <p className="mt-2 max-w-[65ch]">
             <b>Layouts</b> define a physical structure of the keyboard as keys
-            arranged in rows. Also just a JSON file.
+            arranged in rows. A diagram can carry several, and opens on the
+            first one.
           </p>
         </section>
 

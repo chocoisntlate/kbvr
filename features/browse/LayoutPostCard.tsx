@@ -5,15 +5,14 @@ import { LayoutPostSummary } from "@/features/posts/types";
 export function LayoutPostCard({
   post,
   isSaved,
-  isDefault,
 }: {
   post: LayoutPostSummary;
   isSaved: boolean;
-  isDefault: boolean;
 }) {
   return (
     <PostCard
       name={post.name}
+      href={`/editor?new=1&layout=${post.id}`}
       description={post.description}
       ownerDisplayName={post.ownerDisplayName}
       isOfficial={post.isOfficial}
@@ -23,7 +22,6 @@ export function LayoutPostCard({
           layoutId={post.id}
           ownerId={post.ownerId}
           isSaved={isSaved}
-          isDefault={isDefault}
         />
       }
     />

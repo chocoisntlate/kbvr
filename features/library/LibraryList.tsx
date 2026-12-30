@@ -8,11 +8,7 @@ import { LibrarySearchInput } from "./LibrarySearchInput";
 import { Section } from "@/features/ui/Section";
 import { RefreshButton } from "@/features/ui/RefreshButton";
 
-export function LibraryList({
-  diagrams,
-  layouts,
-  defaultLayoutId,
-}: LibraryData) {
+export function LibraryList({ diagrams, layouts }: LibraryData) {
   const [query, setQuery] = useState("");
 
   const trimmedQuery = query.trim().toLowerCase();
@@ -54,18 +50,15 @@ export function LibraryList({
 
       <Section title="Layouts">
         {layouts.length === 0 && (
-          <p className="text-mute">No layouts yet. Save one from Browse.</p>
+          <p className="text-mute">
+            No layouts yet. Save one from Browse or the editor.
+          </p>
         )}
         {layouts.length > 0 && filteredLayouts.length === 0 && (
           <p className="text-mute">No layouts match &quot;{query}&quot;.</p>
         )}
         {filteredLayouts.map(({ post, isOwned }) => (
-          <LayoutLibraryItem
-            key={post.id}
-            post={post}
-            isOwned={isOwned}
-            isDefault={defaultLayoutId === post.id}
-          />
+          <LayoutLibraryItem key={post.id} post={post} isOwned={isOwned} />
         ))}
       </Section>
     </>

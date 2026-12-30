@@ -4,12 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { QWERTY_US_80 } from "@/examples/default.layout";
 import { CopyPromptButton } from "@/features/ai/CopyPromptButton";
-import { withLayoutKeys } from "@/features/ai/withLayoutKeys";
-import { getDefaultLayout } from "@/features/posts/queries";
 import { PageMain } from "@/features/ui/PageMain";
-
-// The key IDs depend on who is signed in.
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Make a diagram with AI",
@@ -18,12 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AiPage() {
-  const [template, defaultLayout] = await Promise.all([
-    readFile(path.join(process.cwd(), "PROMPT.md"), "utf8"),
-    getDefaultLayout(),
-  ]);
-  const layout = defaultLayout?.data ?? QWERTY_US_80;
-  const prompt = withLayoutKeys(template, layout);
+  const prompt = await readFile(path.join(process.cwd(), "PROMPT.md"), "utf8");
 
   return (
     <PageMain title="Make a diagram with AI">
@@ -45,13 +35,17 @@ export default async function AiPage() {
           choose Import, then Diagram, or open the JSON editor and replace all
           of its text.
         </li>
+        <li>
+          To show it on another keyboard, open the Layout menu above the
+          keyboard and choose Add layout.
+        </li>
       </ol>
 
       <CopyPromptButton prompt={prompt} />
 
       <section>
         <h2 className="text-[17px] font-semibold">The prompt</h2>
-        <p className="text-mute">Made for the layout {layout.name}</p>
+        <p className="text-mute">Made for the layout {QWERTY_US_80.name}</p>
         <pre
           tabIndex={0}
           aria-label="The prompt"

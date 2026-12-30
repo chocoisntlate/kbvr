@@ -2,7 +2,7 @@
 
 Interactive keyboard shortcut visualization tool. Create, view, import, and export [Diagrams](#diagram) and [Layouts](#layout).
 
-Don't want to write JSON by hand? Use [PROMPT.md](./PROMPT.md) to have any AI make a Diagram from a list, a config file, a screenshot or just an app's name. [kbvr.dev/ai](https://kbvr.dev/ai) explains how and copies it with the key IDs of your default layout.
+Don't want to write JSON by hand? Use [PROMPT.md](./PROMPT.md) to have any AI make a Diagram from a list, a config file, a screenshot or just an app's name. [kbvr.dev/ai](https://kbvr.dev/ai) explains how.
 
 ## Diagram
 
@@ -43,13 +43,14 @@ It is represented as a JSON object with the following structure.
 
 ### Diagram Structure
 
-| Field         | Type       | Required | Description                                                                               |
-| ------------- | ---------- | -------- | ----------------------------------------------------------------------------------------- |
-| `name`        | string     | yes      | Diagram name                                                                              |
-| `description` | string     | no       | Diagram description                                                                       |
-| `createdBy`   | string     | no       | Author of diagram                                                                         |
-| `modes`       | string[]   | no       | Declared shortcut modes (e.g. `["normal", "insert"]`); shown as the mode-switcher options |
-| `shortcuts`   | Shortcut[] | yes      | List of shortcuts                                                                         |
+| Field         | Type       | Required | Description                                                                                     |
+| ------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `name`        | string     | yes      | Diagram name                                                                                    |
+| `description` | string     | no       | Diagram description                                                                             |
+| `createdBy`   | string     | no       | Author of diagram                                                                               |
+| `modes`       | string[]   | no       | Declared shortcut modes (e.g. `["normal", "insert"]`); shown as the mode-switcher options       |
+| `shortcuts`   | Shortcut[] | yes      | List of shortcuts                                                                               |
+| `layouts`     | Layout[]   | no       | Up to 10 [Layouts](#layout) to show it on; the first is the default. Without any: QWERTY US 80% |
 
 ### Shortcut Structure
 
@@ -68,7 +69,7 @@ Mouse keys work on every layout: `mouse-left`, `mouse-right`, `mouse-middle`, `m
 A **Layout** defines the physical structure of a keyboard.  
 It describes keys arranged in rows and is used to render diagrams accurately.
 
-It is represented as a JSON object.
+It is represented as a JSON object, either inside a Diagram's `layouts` or in a file of its own that can be added to any Diagram.
 
 ### Example
 

@@ -1,6 +1,18 @@
-/** What the editor's URL opens: a diagram id, "new" or "intro". */
-export function editorSource(diagram: string | null, isNew: string | null) {
-  return isNew ? "new" : (diagram ?? "intro");
+/**
+ * What the editor's URL opens: a diagram id, "intro", or "new", which a layout
+ * id can follow.
+ */
+export function editorSource({
+  diagram,
+  isNew,
+  layout,
+}: {
+  diagram?: string | null;
+  isNew?: string | null;
+  layout?: string | null;
+}) {
+  if (isNew) return layout ? `new:${layout}` : "new";
+  return diagram ?? "intro";
 }
 
 export type Session = {

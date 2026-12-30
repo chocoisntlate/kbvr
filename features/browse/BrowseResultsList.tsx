@@ -8,7 +8,7 @@ import { LayoutPostCard } from "./LayoutPostCard";
 import { Button } from "@/features/ui/Button";
 import { DiagramPostSummary, LayoutPostSummary } from "@/features/posts/types";
 
-type LayoutFlags = { savedLayoutIds: string[]; defaultLayoutId: string | null };
+type LayoutFlags = { savedLayoutIds: string[] };
 type DiagramFlags = { savedDiagramIds: string[] };
 
 /** The first page and the flags come from the server; "Load more" adds to it. */
@@ -62,7 +62,6 @@ export function BrowseResultsList({
               key={post.id}
               post={post}
               isSaved={savedLayoutIds.has(post.id)}
-              isDefault={layoutFlags?.defaultLayoutId === post.id}
             />
           ))}
 

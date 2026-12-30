@@ -251,23 +251,6 @@ export async function toggleLayoutVisibility(
   return toggleVisibility("layouts", id, isPublic);
 }
 
-export async function setDefaultLayout(layoutId: string): Promise<void> {
-  const { supabase, user } = await requireUser();
-
-  const [{ error: saveError }, { error: profileError }] = await Promise.all([
-    supabase
-      .from("saved_layouts")
-      .upsert({ user_id: user.id, layout_id: layoutId }),
-    supabase
-      .from("profiles")
-      .upsert({ id: user.id, default_layout_id: layoutId }),
-  ]);
-  if (saveError) throw saveError;
-  if (profileError) throw profileError;
-
-  revalidatePostPages();
-}
-
 export async function deleteLayout(id: string): Promise<void> {
   return deletePost("layouts", id);
 }

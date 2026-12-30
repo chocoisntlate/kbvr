@@ -21,7 +21,11 @@ export function EditorSession({
   ...initial
 }: { source: string } & ComponentProps<typeof KeyboardContextProvider>) {
   const params = useSearchParams();
-  const url = editorSource(params.get("diagram"), params.get("new"));
+  const url = editorSource({
+    diagram: params.get("diagram"),
+    isNew: params.get("new"),
+    layout: params.get("layout"),
+  });
 
   const [session, setSession] = useState<Session>({
     url,
@@ -69,7 +73,7 @@ function OpenDiagramTracker({
       });
     }
     // An import has no post, so it must not keep the previous diagram's URL.
-    const next = meta?.id ?? (url === "intro" ? "intro" : "new");
+    const next = meta?.id ?? (/^(intro$|new)/.test(url) ? url : "new");
     if (next !== url) adoptSource(next);
   });
 
