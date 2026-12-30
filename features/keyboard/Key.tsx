@@ -75,7 +75,7 @@ export function Key({
 
       {actions.length > 0 && (
         <>
-          <span className="absolute inset-x-1 top-[18px] line-clamp-2 font-condensed text-[clamp(9.8px,calc(var(--unit)*0.2),13px)] leading-[1.1] font-medium">
+          <span className="absolute inset-x-1 top-[18px] line-clamp-2 pb-[0.1em] font-condensed text-[clamp(9.8px,calc(var(--unit)*0.2),13px)] leading-[1.1] font-medium">
             {actions[0]}
           </span>
 
