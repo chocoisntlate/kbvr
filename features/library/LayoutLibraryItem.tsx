@@ -1,6 +1,5 @@
 "use client";
 
-import { LayoutGrid } from "lucide-react";
 import { LayoutPostSummary } from "@/features/posts/types";
 import {
   toggleLayoutVisibility,
@@ -51,19 +50,13 @@ export function LayoutLibraryItem({
     <>
       <PostCard
         name={post.name}
-        description={post.description ?? undefined}
+        description={post.description}
         ownerDisplayName={post.ownerDisplayName}
         isOfficial={post.isOfficial}
         createdAt={post.createdAt}
-        icon={
-          <LayoutGrid className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-        }
-        stats={[
-          {
-            label: isOwned ? (isPublic ? "Public" : "Private") : "Saved",
-            accent: isOwned && isPublic,
-          },
-          ...(isDefault ? [{ label: "Default", accent: true }] : []),
+        badges={[
+          isOwned ? (isPublic ? "Public" : "Private") : "Saved",
+          ...(isDefault ? ["Default"] : []),
         ]}
         actions={
           <>

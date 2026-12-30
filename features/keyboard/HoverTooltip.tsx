@@ -65,7 +65,7 @@ export function HoverTooltip({ children }: { children: React.ReactNode }) {
           <div
             ref={tooltipRef}
             role="tooltip"
-            className="fixed z-50 w-max max-w-64 rounded bg-neutral-900 px-2 py-1 text-xs text-white pointer-events-none dark:bg-neutral-700"
+            className="fixed z-50 w-max max-w-xs rounded bg-selected px-2.5 py-1.5 text-sm text-selected-ink pointer-events-none"
             style={{ top: 0, left: 0, visibility: "hidden" }}
           >
             {children}

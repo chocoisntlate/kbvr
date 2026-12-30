@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/browse`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/ai`, changeFrequency: "monthly", priority: 0.6 },
     ...displayNames.map((name) => ({
       url: `${SITE_URL}/u/${encodeURIComponent(name)}`,
       changeFrequency: "weekly" as const,

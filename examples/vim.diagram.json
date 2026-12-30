@@ -517,15 +517,13 @@
       "keys": ["1"],
       "description": [
         "This shortcut has no mode set — it only shows under \"All modes\""
-      ],
-      "tags": ["tutorial"]
+      ]
     },
     {
       "keys": ["2"],
       "description": [
         "Switch modes above to see mode-specific shortcuts filter in and out"
-      ],
-      "tags": ["tutorial"]
+      ]
     }
   ]
 }

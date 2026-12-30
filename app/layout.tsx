@@ -1,22 +1,23 @@
-import Navbar from "@/features/navbar/Navbar";
-import Footer from "@/features/footer/Footer";
+import { Sidebar } from "@/features/sidebar/Sidebar";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import { DisplayNameGate } from "@/features/account/DisplayNameGate";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
-import { Open_Sans, Roboto_Slab } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const openSans = Open_Sans({
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-open-sans",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-sans",
 });
-const robotoSlab = Roboto_Slab({
+const plexCondensed = IBM_Plex_Sans_Condensed({
   subsets: ["latin"],
-  variable: "--font-roboto-slab",
+  weight: "500",
+  variable: "--font-plex-condensed",
 });
 
 const DESCRIPTION =
@@ -45,19 +46,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${openSans.variable} ${robotoSlab.variable}`}
+      className={`${plexSans.variable} ${plexCondensed.variable}`}
     >
-      <body
-        suppressHydrationWarning
-        className="bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
-      >
+      <body suppressHydrationWarning className="bg-page text-sm text-ink">
         <ThemeProvider>
           <AuthProvider>
-            <div className="flex min-h-screen flex-col">
-              <Navbar />
+            <div className="flex min-h-dvh flex-col gap-2 p-2 lg:flex-row">
+              <Sidebar />
               <DisplayNameGate />
-              <div className="flex-1">{children}</div>
-              <Footer />
+              <div className="min-w-0 flex-1">{children}</div>
             </div>
           </AuthProvider>
         </ThemeProvider>

@@ -1,117 +1,94 @@
 "use client";
 
+import { useRef } from "react";
+import type { Shortcut } from "../spec/diagramSchema";
+import { ActionList } from "../diagram/ActionList";
 import { HoverTooltip } from "./HoverTooltip";
-
-// Renders each word in its own truncatable inline-block so a single word
-// too wide for the key gets its own ellipsis instead of splitting mid-word
-// or overflowing past the key's edge uncontrolled.
-function TruncatedWords({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, i) => (
-        <span key={i}>
-          {i > 0 && " "}
-          <span className="inline-block max-w-full overflow-hidden text-ellipsis whitespace-nowrap align-bottom">
-            {word}
-          </span>
-        </span>
-      ))}
-    </>
-  );
-}
 
 type KeyProps = {
   label: string;
-  width: number;
-  unit: number;
-  description?: string[];
-
-  candidateCount: number;
-
-  onClick: () => void;
+  widthScale: number;
+  /** The shortcuts this key completes with the keys that are held. */
+  shortcuts: Shortcut[];
+  showModes: boolean;
+  onPress: () => void;
   isPressed: boolean;
-  isInspectMode: boolean;
+  /** The held key that was pressed last, which the key panel shows. */
+  isSelected: boolean;
 };
 
 export function Key({
   label,
-  width,
-  unit,
-  description,
-  candidateCount,
-  onClick,
+  widthScale,
+  shortcuts,
+  showModes,
+  onPress,
   isPressed,
-  isInspectMode,
+  isSelected,
 }: KeyProps) {
-  const isHighlighted =
-    (!!description && !isInspectMode) || (candidateCount > 0 && isInspectMode);
-  const labelFontSize = Math.min(12, Math.max(9, unit * 0.2));
-  const descFontSize = Math.min(9.6, Math.max(7, unit * 0.16));
+  const isHandledByMouse = useRef(false);
+  const actions = shortcuts.flatMap(({ description }) => description);
 
   return (
     <button
       type="button"
-      onClick={onClick}
-      className={[
-        "relative flex items-center justify-center",
-        "rounded-md",
-        "font-medium",
-        "transition-[background-color,border-color] select-none flex-none",
-        "outline-none focus-visible:border-teal-500 dark:focus-visible:border-teal-400",
-        isPressed
-          ? "border bg-teal-500 border-teal-500 text-white dark:bg-teal-600 dark:border-teal-600"
-          : isHighlighted
-            ? "border-2 bg-white border-teal-500 text-neutral-800 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-teal-400 dark:text-neutral-200 dark:hover:bg-neutral-700"
-            : "border bg-white border-neutral-300 text-neutral-800 hover:bg-neutral-100 dark:bg-neutral-800 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-700",
-      ].join(" ")}
-      style={{
-        width: width + "px",
-        height: unit + "px",
+      // A mouse press responds on the way down; touch waits for the click so
+      // that scrolling doesn't press keys.
+      onPointerDown={(e) => {
+        isHandledByMouse.current = e.pointerType === "mouse" && e.button === 0;
+        if (isHandledByMouse.current) onPress();
       }}
+      onClick={(e) => {
+        // detail is 0 for a click made with the keyboard
+        if (!isHandledByMouse.current || e.detail === 0) onPress();
+        isHandledByMouse.current = false;
+      }}
+      aria-pressed={isPressed}
+      className={`relative h-(--unit) flex-none overflow-hidden rounded text-left select-none focus-visible:-outline-offset-3 focus-visible:outline-current ${
+        isSelected
+          ? "bg-selected text-selected-ink"
+          : isPressed
+            ? "bg-accent text-accent-ink"
+            : actions.length > 0
+              ? "bg-bound text-bound-ink hover:bg-bound-hover"
+              : "bg-soft text-mute hover:bg-soft-hover"
+      }`}
+      style={{ width: keyWidth(widthScale) }}
     >
-      <span
-        className="absolute top-1 left-1.5 opacity-75"
-        style={{ fontSize: labelFontSize }}
-      >
+      <span className="absolute top-0.5 left-1.5 text-xs font-semibold">
         {label}
       </span>
 
-      {isInspectMode && (
-        <span className="absolute bottom-1 right-1 text-xs opacity-80">
-          {candidateCount}
+      {actions.length > 1 && (
+        <span
+          className={`absolute top-1 right-1 min-w-3.5 rounded-[3px] px-0.5 text-center text-[10px] leading-3.5 font-semibold ${
+            isSelected
+              ? "bg-selected-ink text-selected"
+              : isPressed
+                ? "bg-accent-ink text-accent"
+                : "bg-accent text-accent-ink"
+          }`}
+        >
+          {actions.length}
         </span>
       )}
 
-      {!isInspectMode && description && (
+      {actions.length > 0 && (
         <>
-          <span
-            className="absolute left-1 right-1 top-1/2 origin-top leading-[1.35] text-center px-0.5 font-medium line-clamp-2"
-            style={{ fontSize: descFontSize }}
-          >
-            {description.length > 1 ? (
-              <>
-                <span className="ml-1 opacity-75">+{description.length}</span>
-              </>
-            ) : (
-              <TruncatedWords text={description[0]} />
-            )}
+          <span className="absolute inset-x-1 top-[18px] line-clamp-2 pb-[0.1em] font-condensed text-[clamp(9.8px,calc(var(--unit)*0.2),13px)] leading-[1.1] font-medium">
+            {actions[0]}
           </span>
 
           <HoverTooltip>
-            <ul className="list-disc list-inside">
-              {description.length > 1 ? (
-                <>
-                  {description.map((item, i) => (
-                    <li key={i}>{item}</li>
-                  ))}
-                </>
-              ) : (
-                description[0]
-              )}
-            </ul>
+            <ActionList shortcuts={shortcuts} showModes={showModes} />
           </HoverTooltip>
         </>
       )}
     </button>
   );
+}
+
+/** A wide key also covers the gaps between the keys it stands in for. */
+export function keyWidth(widthScale: number) {
+  return `calc(${widthScale} * var(--unit) + ${widthScale - 1} * var(--gap))`;
 }

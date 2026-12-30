@@ -16,8 +16,13 @@ import { PostMeta } from "@/features/posts/types";
 type KeyboardContentType = {
   keyDiagram: Diagram;
   setKeyDiagram: React.Dispatch<React.SetStateAction<Diagram>>;
+  /** The diagram as it was last opened, imported or saved. */
+  savedDiagram: Diagram;
+  setSavedDiagram: React.Dispatch<React.SetStateAction<Diagram>>;
   keyLayout: Layout;
   setKeyLayout: React.Dispatch<React.SetStateAction<Layout>>;
+  savedLayout: Layout;
+  setSavedLayout: React.Dispatch<React.SetStateAction<Layout>>;
   currentDiagramMeta: PostMeta | null;
   setCurrentDiagramMeta: React.Dispatch<React.SetStateAction<PostMeta | null>>;
   currentLayoutMeta: PostMeta | null;
@@ -38,25 +43,15 @@ export const useKeyboardContent = () => {
 };
 
 // ------------------------------------------------------------------
-// UI: mode/search/height flags. Changes occasionally, independent of
+// UI: mode and panel flags. Changes occasionally, independent of
 // which key is pressed.
 // ------------------------------------------------------------------
 
 type KeyboardUIType = {
-  isInspectMode: boolean;
-  setInspectMode: React.Dispatch<React.SetStateAction<boolean>>;
-  isSearchVisible: boolean;
-  setSearchVisible: React.Dispatch<React.SetStateAction<boolean>>;
   isJsonEditorVisible: boolean;
   setJsonEditorVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  keyboardHeight: number | null;
-  setKeyboardHeight: React.Dispatch<React.SetStateAction<number | null>>;
-  keyboardWidth: number | null;
-  setKeyboardWidth: React.Dispatch<React.SetStateAction<number | null>>;
   activeMode: string | null;
   setActiveMode: React.Dispatch<React.SetStateAction<string | null>>;
-  editingKey: string | null;
-  setEditingKey: React.Dispatch<React.SetStateAction<string | null>>;
 };
 
 const KeyboardUIContext = createContext<KeyboardUIType | undefined>(undefined);
@@ -76,8 +71,12 @@ export const useKeyboardUI = () => {
 // ------------------------------------------------------------------
 
 type PressedKeysType = {
+  /** In the order they were pressed; the last one is the selected key. */
   pressedKeys: Set<string>;
   setPressedKeys: React.Dispatch<React.SetStateAction<Set<string>>>;
+  /** Keys to show as held instead, while pointing at a shortcut in the list. */
+  previewKeys: Set<string> | null;
+  setPreviewKeys: React.Dispatch<React.SetStateAction<Set<string> | null>>;
 };
 
 const PressedKeysContext = createContext<PressedKeysType | undefined>(
@@ -116,6 +115,8 @@ export function KeyboardContextProvider({
   const [keyLayout, setKeyLayout] = useState<Layout>(
     initialLayout ?? QWERTY_US_80,
   );
+  const [savedDiagram, setSavedDiagram] = useState(keyDiagram);
+  const [savedLayout, setSavedLayout] = useState(keyLayout);
   const [currentDiagramMeta, setCurrentDiagramMeta] = useState<PostMeta | null>(
     initialDiagramMeta ?? null,
   );
@@ -123,30 +124,23 @@ export function KeyboardContextProvider({
     initialLayoutMeta ?? null,
   );
 
-  const [isInspectMode, setInspectMode] = useState<boolean>(false);
-  const [isSearchVisible, setSearchVisible] = useState<boolean>(true);
   const [isJsonEditorVisible, setJsonEditorVisible] = useState<boolean>(false);
-  const [keyboardHeight, setKeyboardHeight] = useState<number | null>(null);
-  const [keyboardWidth, setKeyboardWidth] = useState<number | null>(null);
   const [activeMode, setActiveMode] = useState<string | null>(null);
-  const [editingKey, setEditingKey] = useState<string | null>(null);
 
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(() => new Set());
-
-  const [prevInspectMode, setPrevInspectMode] = useState(isInspectMode);
-  if (isInspectMode !== prevInspectMode) {
-    setPrevInspectMode(isInspectMode);
-    setPressedKeys(new Set());
-    setEditingKey(null);
-  }
+  const [previewKeys, setPreviewKeys] = useState<Set<string> | null>(null);
 
   return (
     <KeyboardContentContext.Provider
       value={{
         keyDiagram,
         setKeyDiagram,
+        savedDiagram,
+        setSavedDiagram,
         keyLayout,
         setKeyLayout,
+        savedLayout,
+        setSavedLayout,
         currentDiagramMeta,
         setCurrentDiagramMeta,
         currentLayoutMeta,
@@ -155,23 +149,15 @@ export function KeyboardContextProvider({
     >
       <KeyboardUIContext.Provider
         value={{
-          isInspectMode,
-          setInspectMode,
-          isSearchVisible,
-          setSearchVisible,
           isJsonEditorVisible,
           setJsonEditorVisible,
-          keyboardHeight,
-          setKeyboardHeight,
-          keyboardWidth,
-          setKeyboardWidth,
           activeMode,
           setActiveMode,
-          editingKey,
-          setEditingKey,
         }}
       >
-        <PressedKeysContext.Provider value={{ pressedKeys, setPressedKeys }}>
+        <PressedKeysContext.Provider
+          value={{ pressedKeys, setPressedKeys, previewKeys, setPreviewKeys }}
+        >
           {children}
         </PressedKeysContext.Provider>
       </KeyboardUIContext.Provider>

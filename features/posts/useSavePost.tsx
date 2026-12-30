@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/AuthContext";
 import { DiagramSchema, type Diagram } from "@/features/spec/diagramSchema";
 import { LayoutSchema, type Layout } from "@/features/spec/layoutSchema";
@@ -23,44 +22,57 @@ type SavePostProps =
       data: Diagram;
       meta: PostMeta | null;
       onMetaChange: (meta: PostMeta) => void;
+      /** What is on screen has been stored. */
+      onSaved: () => void;
     }
   | {
       kind: "layout";
       data: Layout;
       meta: PostMeta | null;
       onMetaChange: (meta: PostMeta) => void;
+      /** What is on screen has been stored. */
+      onSaved: () => void;
     };
 
 type DialogStep = "visibility-new" | "fork-choice" | "visibility-fork" | null;
 
 export function useSavePost(
   props: SavePostProps,
-  /** Called with a message when a save fails, and with null when one starts. */
-  onError: (message: string | null) => void,
+  {
+    onError,
+    onSignInNeeded,
+  }: {
+    /** Called with a message when a save fails, and with null when one starts. */
+    onError: (message: string | null) => void;
+    onSignInNeeded: () => void;
+  },
 ) {
-  const { kind, meta, onMetaChange } = props;
+  const { kind, meta, onMetaChange, onSaved } = props;
   const { user } = useAuth();
-  const router = useRouter();
   const [step, setStep] = useState<DialogStep>(null);
-  const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
+  const [isSaving, setIsSaving] = useState(false);
 
   const isOwnedByMe = !!meta && !!user && meta.ownerId === user.id;
   const alreadySavedReference =
     !!meta && !!user && meta.ownerId !== user.id && meta.isSavedByMe;
 
   /** Runs one save, tracking its status and telling the user if it fails. */
-  const save = async (write: () => Promise<PostMeta | void>) => {
+  const save = async (
+    write: () => Promise<PostMeta | void>,
+    onDone?: () => void,
+  ) => {
     setStep(null);
-    setStatus("saving");
+    setIsSaving(true);
     onError(null);
     try {
       const nextMeta = await write();
       if (nextMeta) onMetaChange(nextMeta);
-      setStatus("idle");
+      onDone?.();
     } catch (err) {
       console.error(err);
-      setStatus("error");
       onError(`Couldn't save the ${kind}. Please try again.`);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -70,15 +82,14 @@ export function useSavePost(
     const result = (
       kind === "diagram" ? DiagramSchema : LayoutSchema
     ).safeParse(props.data);
-    if (result.success) return save(write);
+    if (result.success) return save(write, onSaved);
     setStep(null);
-    setStatus("error");
     onError(`Couldn't save the ${kind}: ${formatIssues(result.error)}`);
   };
 
   const handleClick = () => {
     if (!user) {
-      router.push("/login");
+      onSignInNeeded();
     } else if (!meta) {
       setStep("visibility-new");
     } else if (isOwnedByMe) {
@@ -110,13 +121,6 @@ export function useSavePost(
     });
   };
 
-  const label =
-    status === "saving"
-      ? "Saving…"
-      : alreadySavedReference
-        ? "Save Copy"
-        : "Save";
-
   const dialog =
     step === "visibility-new" ? (
       <VisibilityDialog
@@ -140,9 +144,9 @@ export function useSavePost(
     ) : null;
 
   return {
-    label,
-    status,
-    isDisabled: status === "saving",
+    isSaving,
+    /** The author's original is in the library already, so this makes a copy. */
+    isCopy: alreadySavedReference,
     handleClick,
     dialog,
   };

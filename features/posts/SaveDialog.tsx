@@ -17,34 +17,30 @@ export function VisibilityDialog({
 
   return (
     <ModalShell>
-      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
-      <div className="mb-4 flex flex-col gap-2 text-xs">
+      <h3 className="mb-2 text-[17px] font-semibold">{title}</h3>
+      <div className="mb-4 flex flex-col gap-2">
         <label className="flex items-center gap-2">
           <input
             type="radio"
+            className="accent-accent"
             checked={isPublic}
             onChange={() => setIsPublic(true)}
           />
-          Public — anyone can find and view this
+          Public: anyone can find and view this
         </label>
         <label className="flex items-center gap-2">
           <input
             type="radio"
+            className="accent-accent"
             checked={!isPublic}
             onChange={() => setIsPublic(false)}
           />
-          Private — only visible to you
+          Private: only visible to you
         </label>
       </div>
-      <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button
-          variant="ghost"
-          tone="primary"
-          onClick={() => onConfirm(isPublic)}
-        >
+      <div className="flex justify-end gap-1.5">
+        <Button onClick={onCancel}>Cancel</Button>
+        <Button tone="primary" onClick={() => onConfirm(isPublic)}>
           Save
         </Button>
       </div>
@@ -65,23 +61,19 @@ export function ForkChoiceDialog({
 }) {
   return (
     <ModalShell>
-      <h3 className="mb-3 text-sm font-semibold">
+      <h3 className="mb-2 text-[17px] font-semibold">
         This {kind} was created by someone else
       </h3>
-      <p className="mb-4 text-xs text-neutral-600 dark:text-neutral-400">
+      <p className="mb-4 text-mute">
         Save the original to keep it in sync with the author&apos;s future
         changes, or save a duplicate to make your own independent copy.
       </p>
       <div className="flex flex-col gap-2">
-        <Button size="md" onClick={onChooseOriginal}>
+        <Button tone="primary" onClick={onChooseOriginal}>
           Save the original
         </Button>
-        <Button size="md" onClick={onChooseDuplicate}>
-          Save as duplicate
-        </Button>
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+        <Button onClick={onChooseDuplicate}>Save as duplicate</Button>
+        <Button onClick={onCancel}>Cancel</Button>
       </div>
     </ModalShell>
   );

@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import ButtonsBar from "@/features/display/ButtonsBar";
-import { KeyboardPanel } from "@/features/display/InfoDisplay";
-import SpecEditor from "@/features/display/SpecEditor";
+import { EditorHeader } from "@/features/display/EditorHeader";
+import { JsonPanel } from "@/features/display/JsonPanel";
 import { Keyboard } from "@/features/keyboard/Keyboard";
-import { KeyboardContextProvider } from "@/features/keyboard/KeyboardContext";
-import SearchBar from "@/features/search/SearchBar";
+import { ModeTabs } from "@/features/keyboard/ModeTabs";
+import { EditorSession } from "@/features/keyboard/EditorSession";
+import { ShortcutList } from "@/features/search/ShortcutList";
+import { KeyPanel } from "@/features/key-panel/KeyPanel";
 import { getDiagramById, getDefaultLayout } from "@/features/posts/queries";
 import { PostMeta } from "@/features/posts/types";
 import { Diagram } from "@/features/spec/diagramSchema";
@@ -43,10 +44,10 @@ export default function EditorPage({
   searchParams: Promise<{ diagram?: string; new?: string }>;
 }) {
   return (
-    <main className="px-4 lg:px-8 xl:px-12 2xl:px-16 py-2 flex flex-col items-center gap-4 my-4">
+    <main className="flex min-h-full gap-2">
       <Suspense
         fallback={
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          <p className="flex-1 rounded bg-panel px-3.5 py-3 text-mute">
             Loading…
           </p>
         }
@@ -105,23 +106,26 @@ async function EditorContent({
   }
 
   return (
-    <KeyboardContextProvider
+    <EditorSession
+      source={isNew ? "new" : (diagramId ?? "intro")}
       initialDiagram={initialDiagram}
       initialDiagramMeta={initialDiagramMeta}
       initialLayout={initialLayout}
       initialLayoutMeta={initialLayoutMeta}
     >
-      <KeyboardPanel />
-      <div className="flex flex-col gap-2 w-full max-w-[1600px]">
-        <ButtonsBar />
-        <div className="flex flex-col lg:flex-row items-stretch gap-4 w-full">
-          <div className="hidden min-w-0 flex-1 lg:block">
-            <Keyboard />
-          </div>
-          <SearchBar />
-        </div>
-        <SpecEditor />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <EditorHeader />
+        <section
+          aria-label="Keyboard"
+          className="hidden rounded bg-panel p-3 lg:block"
+        >
+          <ModeTabs />
+          <Keyboard />
+        </section>
+        <ShortcutList />
       </div>
-    </KeyboardContextProvider>
+      <KeyPanel />
+      <JsonPanel />
+    </EditorSession>
   );
 }

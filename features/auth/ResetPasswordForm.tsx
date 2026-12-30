@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { Button } from "@/features/ui/Button";
+import { TextField } from "@/features/ui/TextField";
 import { PasswordSchema } from "@/features/account/validation";
 
 export function ResetPasswordForm() {
@@ -38,12 +39,9 @@ export function ResetPasswordForm() {
 
   if (done) {
     return (
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+      <p className="text-mute">
         Your password has been updated.{" "}
-        <Link
-          href="/"
-          className="text-teal-600 hover:underline dark:text-teal-400"
-        >
+        <Link href="/" className="text-accent hover:underline">
           Return home
         </Link>
         .
@@ -52,23 +50,21 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900"
-    >
-      <input
+    <form onSubmit={handleSubmit} className="flex max-w-sm flex-col gap-3">
+      <TextField
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="New password"
+        label="New password"
         autoComplete="new-password"
         autoFocus
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
       />
       {error && (
-        <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+        <p role="alert" className="text-danger">
+          {error}
+        </p>
       )}
-      <div className="flex justify-end">
+      <div className="">
         <Button type="submit" tone="primary" disabled={busy || !password}>
           {busy ? "Saving…" : "Set new password"}
         </Button>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/features/ui/Button";
+import { TextField } from "@/features/ui/TextField";
 import {
   signUpWithPassword,
   signInWithUsername,
@@ -75,79 +76,56 @@ export function PasswordAuthForm() {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900"
-    >
-      <div className="flex gap-2 text-xs">
-        <button
-          type="button"
-          onClick={() => {
-            setMode("sign-in");
-            resetMessages();
-          }}
-          className={`rounded-md border px-3 py-1.5 font-medium transition-colors ${
-            mode === "sign-in"
-              ? "border-teal-500 bg-teal-50 text-teal-700 dark:border-teal-400 dark:bg-teal-950/40 dark:text-teal-300"
-              : "border-neutral-300 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-          }`}
-        >
-          Sign in
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMode("sign-up");
-            resetMessages();
-          }}
-          className={`rounded-md border px-3 py-1.5 font-medium transition-colors ${
-            mode === "sign-up"
-              ? "border-teal-500 bg-teal-50 text-teal-700 dark:border-teal-400 dark:bg-teal-950/40 dark:text-teal-300"
-              : "border-neutral-300 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-          }`}
-        >
-          Create account
-        </button>
+    <form onSubmit={handleSubmit} className="flex max-w-sm flex-col gap-3">
+      <div className="flex gap-1.5">
+        {(["sign-in", "sign-up"] as const).map((m) => (
+          <Button
+            key={m}
+            tone={m === mode ? "primary" : "neutral"}
+            aria-pressed={m === mode}
+            onClick={() => {
+              setMode(m);
+              resetMessages();
+            }}
+          >
+            {m === "sign-in" ? "Sign in" : "Create account"}
+          </Button>
+        ))}
       </div>
 
       {mode === "sign-up" && (
-        <input
+        <TextField
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
+          label="Email"
           autoComplete="email"
           required
-          className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
         />
       )}
-      <input
+      <TextField
         type="text"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        placeholder={mode === "sign-up" ? "Username" : "Username or email"}
+        label={mode === "sign-up" ? "Username" : "Username or email"}
         autoComplete="username"
         // Signing in also accepts an email, which can be longer.
         maxLength={mode === "sign-up" ? 30 : undefined}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
       />
-      <input
+      <TextField
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        placeholder="Password"
+        label="Password"
         autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
       />
 
       {error && (
-        <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
-      )}
-      {notice && (
-        <p className="text-xs text-neutral-600 dark:text-neutral-400">
-          {notice}
+        <p role="alert" className="text-danger">
+          {error}
         </p>
       )}
+      {notice && <p className="text-mute">{notice}</p>}
 
       <div className="flex items-center justify-between">
         {mode === "sign-in" ? (
@@ -155,7 +133,7 @@ export function PasswordAuthForm() {
             type="button"
             onClick={handleForgotPassword}
             disabled={busy}
-            className="text-xs text-neutral-500 hover:underline dark:text-neutral-400"
+            className="text-mute hover:underline"
           >
             Forgot password?
           </button>

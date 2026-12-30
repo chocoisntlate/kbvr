@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Button } from "@/features/ui/Button";
+import { TextField } from "@/features/ui/TextField";
 import { ModalShell } from "@/features/ui/Modal";
 import { updateDisplayName } from "./actions";
 
@@ -31,25 +32,32 @@ export function DisplayNameGate() {
   return (
     <ModalShell>
       <form onSubmit={handleSubmit}>
-        <h3 className="mb-2 text-sm font-semibold">Choose a display name</h3>
-        <p className="mb-3 text-xs text-neutral-600 dark:text-neutral-400">
-          This is how you&apos;ll appear to others on kbvr — on saved diagrams,
+        <h3 className="mb-1 text-[17px] font-semibold">
+          Choose a display name
+        </h3>
+        <p className="mb-3 text-mute">
+          This is how you&apos;ll appear to others on kbvr: on saved diagrams,
           layouts, and your profile. It must be unique.
         </p>
-        <input
+        <TextField
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={30}
           autoFocus
-          placeholder="Display name"
-          className="mb-2 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
+          label="Display name"
         />
         {error && (
-          <p className="mb-2 text-xs text-red-600 dark:text-red-400">{error}</p>
+          <p role="alert" className="mt-2 text-danger">
+            {error}
+          </p>
         )}
-        <div className="flex justify-end">
-          <Button type="submit" disabled={busy || name.trim().length === 0}>
+        <div className="mt-4 flex justify-end">
+          <Button
+            type="submit"
+            tone="primary"
+            disabled={busy || name.trim().length === 0}
+          >
             {busy ? "Saving…" : "Continue"}
           </Button>
         </div>

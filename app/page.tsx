@@ -12,5 +12,9 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default function Page() {
-  return <LandingPage />;
+  return (
+    <main className="flex min-h-full flex-col gap-2">
+      <LandingPage />
+    </main>
+  );
 }

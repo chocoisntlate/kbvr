@@ -45,11 +45,9 @@ export function BrowseResultsList({
     });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-0.5">
       {posts.length === 0 && (
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
-          No public {activeType}s found.
-        </p>
+        <p className="text-mute">No public {activeType}s found.</p>
       )}
       {activeType === "diagram"
         ? (posts as DiagramPostSummary[]).map((post) => (
@@ -70,7 +68,7 @@ export function BrowseResultsList({
 
       {hasMore && (
         <Button
-          className="self-center"
+          className="mt-2 self-start"
           onClick={loadMore}
           disabled={loadingMore}
         >
