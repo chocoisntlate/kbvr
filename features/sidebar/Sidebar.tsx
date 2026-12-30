@@ -15,6 +15,11 @@ function signOut() {
   try {
     createClient()
       .auth.signOut()
+      .then(({ error }) => {
+        if (error) throw error;
+        // A full page load, to drop the private pages the browser has cached.
+        window.location.assign("/");
+      })
       .catch((err) => {
         console.warn("Sign-out failed:", err);
       });
