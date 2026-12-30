@@ -183,7 +183,11 @@ export function KeyPanel() {
                     type="button"
                     aria-current={index === open?.index || undefined}
                     onClick={() => show(shortcut.keys, index)}
-                    className="rounded px-2 py-1.5 text-left wrap-anywhere hover:bg-soft aria-[current]:bg-current-item"
+                    className={`rounded px-2 py-1.5 text-left wrap-anywhere ${
+                      index === open?.index
+                        ? "bg-selected text-selected-ink"
+                        : "hover:bg-bound hover:text-bound-ink"
+                    }`}
                   >
                     <span className="font-semibold">
                       {formatKeys(shortcut.keys, labels)}
