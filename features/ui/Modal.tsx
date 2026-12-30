@@ -2,6 +2,12 @@
 
 import { Button } from "./Button";
 
+// showModal() rather than the `open` attribute: it keeps keyboard focus inside
+// the dialog and makes the page behind it inert.
+function openModal(dialog: HTMLDialogElement | null) {
+  if (dialog && !dialog.open) dialog.showModal();
+}
+
 export function ModalShell({
   children,
   size = "sm",
@@ -13,15 +19,19 @@ export function ModalShell({
 }) {
   const maxWidth = size === "md" ? "max-w-md" : "max-w-sm";
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 dark:bg-black/50">
-      <div
-        className={`w-full ${maxWidth} rounded-lg bg-white p-4 dark:bg-neutral-900 dark:text-neutral-100 ${
-          scroll ? "max-h-[90vh] flex flex-col" : ""
-        }`}
-      >
-        {children}
-      </div>
-    </div>
+    <dialog
+      ref={openModal}
+      // Each modal decides for itself how it closes.
+      onKeyDown={(e) => {
+        if (e.key === "Escape") e.preventDefault();
+      }}
+      onCancel={(e) => e.preventDefault()}
+      className={`m-auto w-full ${maxWidth} rounded-lg bg-white p-4 text-neutral-900 backdrop:bg-black/30 dark:bg-neutral-900 dark:text-neutral-100 dark:backdrop:bg-black/50 ${
+        scroll ? "max-h-[90vh] flex flex-col" : ""
+      }`}
+    >
+      {children}
+    </dialog>
   );
 }
 

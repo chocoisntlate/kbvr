@@ -6,7 +6,7 @@ import {
   getBrowseDiagramFlagsAction,
 } from "@/features/posts/readActions";
 import { BrowseSearchInput } from "@/features/browse/BrowseSearchInput";
-import { BrowseRefreshButton } from "@/features/browse/BrowseRefreshButton";
+import { RefreshButton } from "@/features/ui/RefreshButton";
 import { BrowseResultsList } from "@/features/browse/BrowseResultsList";
 import type { Metadata } from "next";
 
@@ -56,7 +56,7 @@ export default async function BrowsePage({
 
       <div className="flex items-center gap-3">
         <BrowseSearchInput initialQuery={q} type={activeType} />
-        <BrowseRefreshButton activeType={activeType} q={q} />
+        <RefreshButton />
       </div>
 
       <Suspense
@@ -90,9 +90,9 @@ async function BrowseResults({
     <BrowseResultsList
       activeType={activeType}
       q={q}
-      initialPage={firstPage}
-      initialLayoutFlags={layoutFlags}
-      initialDiagramFlags={diagramFlags}
+      firstPage={firstPage}
+      layoutFlags={layoutFlags}
+      diagramFlags={diagramFlags}
     />
   );
 }

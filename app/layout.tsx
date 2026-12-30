@@ -2,7 +2,6 @@ import Navbar from "@/features/navbar/Navbar";
 import Footer from "@/features/footer/Footer";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import { DisplayNameGate } from "@/features/account/DisplayNameGate";
-import { SWRProvider } from "@/features/swr/SWRProvider";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -54,14 +53,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       >
         <ThemeProvider>
           <AuthProvider>
-            <SWRProvider>
-              <div className="flex min-h-screen flex-col">
-                <Navbar />
-                <DisplayNameGate />
-                <div className="flex-1">{children}</div>
-                <Footer />
-              </div>
-            </SWRProvider>
+            <div className="flex min-h-screen flex-col">
+              <Navbar />
+              <DisplayNameGate />
+              <div className="flex-1">{children}</div>
+              <Footer />
+            </div>
           </AuthProvider>
         </ThemeProvider>
         <SpeedInsights />

@@ -7,7 +7,7 @@ function normalizeShortcut(s: Shortcut): EditableShortcut {
     modifierKeys: s.keys.slice(0, -1).join(" + "),
     triggerKey: getDisplayKey(s),
     description: s.description.join("\n"),
-    tags: s.tags?.join(" "),
+    tags: s.tags?.join(", "),
     mode: s.mode,
   };
 }

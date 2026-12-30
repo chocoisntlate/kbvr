@@ -20,7 +20,9 @@ export function useSaveShortcuts(
   keyId: string,
   activeMode: string | null,
 ) {
-  const { setKeyDiagram } = useKeyboardContent();
+  const { keyDiagram, setKeyDiagram } = useKeyboardContent();
+
+  const { modes } = keyDiagram;
 
   const validate = useCallback((): ValidationResult => {
     const errors: Record<number, FieldErrors> = {};
@@ -31,6 +33,7 @@ export function useSaveShortcuts(
         index,
         draft,
         validKeyIds: new Set(validKeyIds),
+        modes,
       });
 
       if (!res.success) {
@@ -45,7 +48,7 @@ export function useSaveShortcuts(
       valid,
       hasErrors: Object.keys(errors).length > 0,
     };
-  }, [draft, validKeyIds]);
+  }, [draft, validKeyIds, modes]);
 
   const save = useCallback(
     (validShortcuts: Shortcut[]) => {

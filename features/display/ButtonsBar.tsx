@@ -34,7 +34,7 @@ export default function ButtonsBar() {
   const [isModeMenuOpen, setIsModeMenuOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const modeTriggerRef = useRef<HTMLButtonElement>(null);
-  const [importError, setImportError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
 
   const declaredModes = keyDiagram.modes;
 
@@ -245,23 +245,23 @@ export default function ButtonsBar() {
       </div>
 
       <div className="inline-flex flex-wrap items-center gap-2">
-        <SaveMenuButton />
-        <ImportMenuButton onImportError={setImportError} />
+        <SaveMenuButton onSaveError={setFileError} />
+        <ImportMenuButton onImportError={setFileError} />
         <ExportMenuButton />
         <MatchToLayoutButton />
       </div>
 
       {/* In the page flow (full width, own line), so it never covers the
           keyboard or search box. */}
-      {importError && (
+      {fileError && (
         <div
           role="alert"
           className="flex w-full items-start justify-between gap-2 rounded-md border border-red-300 px-3 py-2 text-[11px] text-red-600 dark:border-red-800 dark:text-red-400"
         >
-          <span>{importError}</span>
+          <span>{fileError}</span>
           <button
             type="button"
-            onClick={() => setImportError(null)}
+            onClick={() => setFileError(null)}
             aria-label="Dismiss"
             className="shrink-0 leading-none opacity-70 hover:opacity-100"
           >

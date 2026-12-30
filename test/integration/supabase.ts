@@ -60,7 +60,7 @@ export async function deleteTestUser(user: TestUser | undefined) {
 export function authContextFor(user: TestUser): ServerAuthContext {
   return {
     supabase: user.client,
-    user: { id: user.id, email: user.email, fullName: null },
+    user: { id: user.id, email: user.email },
   };
 }
 

@@ -1,27 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import useSWR from "swr";
-import { useAuth } from "@/features/auth/AuthContext";
-import {
-  getLibraryDataAction,
-  type LibraryData,
-} from "@/features/posts/readActions";
+import type { LibraryData } from "@/features/posts/readActions";
 import { DiagramLibraryItem } from "./DiagramLibraryItem";
 import { LayoutLibraryItem } from "./LayoutLibraryItem";
 import { LibrarySearchInput } from "./LibrarySearchInput";
 import { RefreshButton } from "@/features/ui/RefreshButton";
 
-export function LibraryList({ initialData }: { initialData: LibraryData }) {
-  const { user } = useAuth();
-  const { data, mutate, isValidating } = useSWR<LibraryData>(
-    ["library", user?.id ?? null],
-    () => getLibraryDataAction(),
-    { fallbackData: initialData },
-  );
+export function LibraryList({
+  diagrams,
+  layouts,
+  defaultLayoutId,
+}: LibraryData) {
   const [query, setQuery] = useState("");
-
-  const { diagrams, layouts, defaultLayoutId } = data ?? initialData;
 
   const trimmedQuery = query.trim().toLowerCase();
   const filteredDiagrams = useMemo(
@@ -43,7 +34,7 @@ export function LibraryList({ initialData }: { initialData: LibraryData }) {
     <>
       <div className="flex items-center gap-3">
         <LibrarySearchInput value={query} onChange={setQuery} />
-        <RefreshButton onRefresh={() => mutate()} isValidating={isValidating} />
+        <RefreshButton />
       </div>
 
       <section className="flex flex-col gap-3">

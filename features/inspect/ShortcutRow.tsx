@@ -84,7 +84,7 @@ function ShortcutRowCollapsed({
 
       {shortcut.tags && (
         <div className="mt-1 flex flex-wrap gap-1">
-          {shortcut.tags.split(/[,\s]+/).map((tag, idx) => (
+          {shortcut.tags.split(",").map((tag, idx) => (
             <span
               key={idx}
               className="inline-block px-2 py-0.5 bg-neutral-100 text-neutral-600 rounded text-[11px] dark:bg-neutral-700 dark:text-neutral-300"
@@ -182,6 +182,9 @@ function ShortcutRowExpanded({
           error={!!error.tags}
         />
       </Field>
+      <p className="-mt-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+        Comma separated
+      </p>
 
       <Field label="Mode" error={error.mode}>
         <Input

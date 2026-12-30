@@ -14,4 +14,4 @@ The user runs `npm run dev` themselves to manually verify changes in the browser
 ## Testing
 
 - Run `npm test` after changing logic. Test the project's own logic, not limits that Zod already enforces.
-- Run `npm run test:integration` after changing a migration in `supabase/migrations` or `features/posts/actions.ts`.
+- Run `npm run test:integration` after changing a migration in `supabase/migrations` or server code in `features/posts` or `features/auth`.

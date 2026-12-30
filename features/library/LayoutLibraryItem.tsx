@@ -11,6 +11,7 @@ import {
 } from "@/features/posts/actions";
 import { VisibilityDialog } from "@/features/posts/SaveDialog";
 import { PostCard } from "@/features/browse/PostCard";
+import { ActionError } from "@/features/ui/ActionError";
 import { Button } from "@/features/ui/Button";
 import { ConfirmDialog } from "@/features/ui/Modal";
 import { useLibraryItemActions } from "./useLibraryItemActions";
@@ -24,10 +25,10 @@ export function LayoutLibraryItem({
   isOwned: boolean;
   isDefault: boolean;
 }) {
+  const { isPublic } = post;
   const {
-    isPublic,
-    removed,
     busy,
+    error,
     showDuplicateDialog,
     setShowDuplicateDialog,
     showDeleteDialog,
@@ -37,14 +38,12 @@ export function LayoutLibraryItem({
     handleConfirmDuplicate,
     handleDelete,
     run,
-  } = useLibraryItemActions(post.id, post.isPublic, {
+  } = useLibraryItemActions(post.id, isPublic, {
     toggleVisibility: toggleLayoutVisibility,
     removeSaved: removeSavedLayout,
     duplicate: duplicateLayout,
     deleteItem: deleteLayout,
   });
-
-  if (removed) return null;
 
   const handleSetDefault = () => run(() => setDefaultLayout(post.id));
 
@@ -102,6 +101,7 @@ export function LayoutLibraryItem({
                 </Button>
               </>
             )}
+            <ActionError message={error} />
           </>
         }
       />

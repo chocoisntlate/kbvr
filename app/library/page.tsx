@@ -38,5 +38,5 @@ async function LibraryServerContent() {
 
   const libraryData = await getLibraryDataAction();
 
-  return <LibraryList initialData={libraryData} />;
+  return <LibraryList {...libraryData} />;
 }

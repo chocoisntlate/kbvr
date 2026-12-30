@@ -31,7 +31,7 @@ export function DiagramPostCard({
           <DiagramActions
             diagramId={post.id}
             ownerId={post.ownerId}
-            initialSaved={isSaved}
+            isSaved={isSaved}
           />
         </>
       }

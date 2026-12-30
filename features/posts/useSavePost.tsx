@@ -3,18 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/features/auth/AuthContext";
-import { Diagram } from "@/features/spec/diagramSchema";
-import { Layout } from "@/features/spec/layoutSchema";
+import { DiagramSchema, type Diagram } from "@/features/spec/diagramSchema";
+import { LayoutSchema, type Layout } from "@/features/spec/layoutSchema";
+import { formatIssues } from "@/features/spec/formatIssues";
 import { PostMeta } from "./types";
 import { VisibilityDialog, ForkChoiceDialog } from "./SaveDialog";
 import {
   saveNewDiagram,
   updateDiagram,
-  duplicateDiagram,
   saveDiagramReference,
   saveNewLayout,
   updateLayout,
-  duplicateLayout,
   saveLayoutReference,
 } from "./actions";
 
@@ -34,7 +33,11 @@ type SavePostProps =
 
 type DialogStep = "visibility-new" | "fork-choice" | "visibility-fork" | null;
 
-export function useSavePost(props: SavePostProps) {
+export function useSavePost(
+  props: SavePostProps,
+  /** Called with a message when a save fails, and with null when one starts. */
+  onError: (message: string | null) => void,
+) {
   const { kind, meta, onMetaChange } = props;
   const { user } = useAuth();
   const router = useRouter();
@@ -45,84 +48,74 @@ export function useSavePost(props: SavePostProps) {
   const alreadySavedReference =
     !!meta && !!user && meta.ownerId !== user.id && meta.isSavedByMe;
 
-  const handleClick = async () => {
+  /** Runs one save, tracking its status and telling the user if it fails. */
+  const save = async (write: () => Promise<PostMeta | void>) => {
+    setStep(null);
+    setStatus("saving");
+    onError(null);
+    try {
+      const nextMeta = await write();
+      if (nextMeta) onMetaChange(nextMeta);
+      setStatus("idle");
+    } catch (err) {
+      console.error(err);
+      setStatus("error");
+      onError(`Couldn't save the ${kind}. Please try again.`);
+    }
+  };
+
+  /** Like save(), for writes that send what is on screen. */
+  const saveContent = (write: () => Promise<PostMeta | void>) => {
+    // The server checks too, but production hides its error messages.
+    const result = (
+      kind === "diagram" ? DiagramSchema : LayoutSchema
+    ).safeParse(props.data);
+    if (result.success) return save(write);
+    setStep(null);
+    setStatus("error");
+    onError(`Couldn't save the ${kind}: ${formatIssues(result.error)}`);
+  };
+
+  const handleClick = () => {
     if (!user) {
       router.push("/login");
-      return;
-    }
-    if (!meta) {
+    } else if (!meta) {
       setStep("visibility-new");
-      return;
-    }
-    if (isOwnedByMe) {
-      setStatus("saving");
-      try {
-        if (kind === "diagram") await updateDiagram(meta.id, props.data);
-        else await updateLayout(meta.id, props.data);
-        setStatus("idle");
-      } catch (err) {
-        console.error(err);
-        setStatus("error");
-      }
-      return;
-    }
-    if (alreadySavedReference) return;
-    setStep("fork-choice");
-  };
-
-  const handleConfirmNew = async (isPublic: boolean) => {
-    setStep(null);
-    setStatus("saving");
-    try {
-      const result =
+    } else if (isOwnedByMe) {
+      saveContent(() =>
         kind === "diagram"
-          ? await saveNewDiagram(props.data, isPublic)
-          : await saveNewLayout(props.data, isPublic);
-      onMetaChange(result);
-      setStatus("idle");
-    } catch (err) {
-      console.error(err);
-      setStatus("error");
+          ? updateDiagram(meta.id, props.data)
+          : updateLayout(meta.id, props.data),
+      );
+    } else {
+      setStep(alreadySavedReference ? "visibility-fork" : "fork-choice");
     }
   };
 
-  const handleChooseOriginal = async () => {
+  // Also saves a duplicate: it sends what is on screen rather than copying the
+  // stored original, so edits made before choosing "Save as duplicate" are kept.
+  const handleConfirmNew = (isPublic: boolean) =>
+    saveContent(() =>
+      kind === "diagram"
+        ? saveNewDiagram(props.data, isPublic, meta?.id)
+        : saveNewLayout(props.data, isPublic, meta?.id),
+    );
+
+  const handleChooseOriginal = () => {
     if (!meta) return;
-    setStep(null);
-    setStatus("saving");
-    try {
+    save(async () => {
       if (kind === "diagram") await saveDiagramReference(meta.id);
       else await saveLayoutReference(meta.id);
-      onMetaChange({ ...meta, isSavedByMe: true });
-      setStatus("idle");
-    } catch (err) {
-      console.error(err);
-      setStatus("error");
-    }
+      return { ...meta, isSavedByMe: true };
+    });
   };
 
-  const handleConfirmFork = async (isPublic: boolean) => {
-    if (!meta) return;
-    setStep(null);
-    setStatus("saving");
-    try {
-      const result =
-        kind === "diagram"
-          ? await duplicateDiagram(meta.id, isPublic)
-          : await duplicateLayout(meta.id, isPublic);
-      onMetaChange(result);
-      setStatus("idle");
-    } catch (err) {
-      console.error(err);
-      setStatus("error");
-    }
-  };
-
-  const label = alreadySavedReference
-    ? "Saved"
-    : status === "saving"
+  const label =
+    status === "saving"
       ? "Saving…"
-      : "Save";
+      : alreadySavedReference
+        ? "Save Copy"
+        : "Save";
 
   const dialog =
     step === "visibility-new" ? (
@@ -142,14 +135,14 @@ export function useSavePost(props: SavePostProps) {
       <VisibilityDialog
         title={`Save your duplicate ${kind}`}
         onCancel={() => setStep(null)}
-        onConfirm={handleConfirmFork}
+        onConfirm={handleConfirmNew}
       />
     ) : null;
 
   return {
     label,
     status,
-    isDisabled: status === "saving" || alreadySavedReference,
+    isDisabled: status === "saving",
     handleClick,
     dialog,
   };

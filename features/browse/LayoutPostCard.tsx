@@ -25,8 +25,8 @@ export function LayoutPostCard({
         <LayoutActions
           layoutId={post.id}
           ownerId={post.ownerId}
-          initialSaved={isSaved}
-          initialDefault={isDefault}
+          isSaved={isSaved}
+          isDefault={isDefault}
         />
       }
     />

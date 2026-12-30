@@ -2,8 +2,7 @@
 
 import {
   searchPosts,
-  getUserOwnedDiagrams,
-  getUserOwnedLayouts,
+  getOwnedPostData,
   getUserOwnedDiagramSummaries,
   getUserOwnedLayoutSummaries,
   getUserSavedDiagrams,
@@ -90,11 +89,8 @@ export async function getExportBundleAction(): Promise<{
   layouts: Layout[];
 }> {
   const [diagrams, layouts] = await Promise.all([
-    getUserOwnedDiagrams(),
-    getUserOwnedLayouts(),
+    getOwnedPostData<Diagram>("diagrams"),
+    getOwnedPostData<Layout>("layouts"),
   ]);
-  return {
-    diagrams: diagrams.map((d) => d.data),
-    layouts: layouts.map((l) => l.data),
-  };
+  return { diagrams, layouts };
 }
