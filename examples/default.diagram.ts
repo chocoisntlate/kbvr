@@ -8,127 +8,102 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
     {
       keys: ["ctrl-left", "w"],
       description: ["Close Tab"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "tab"],
       description: ["Next Tab"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "n"],
       description: ["New Window"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "f"],
       description: ["Find"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "r"],
       description: ["Refresh"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "l"],
       description: ["Address Bar"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "p"],
       description: ["Print"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "s"],
       description: ["Save"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "a"],
       description: ["Select All"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "c"],
       description: ["Copy"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "v"],
       description: ["Paste"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "x"],
       description: ["Cut"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "z"],
       description: ["Undo"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "equals"],
       description: ["Zoom In"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "minus"],
       description: ["Zoom Out"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "0"],
       description: ["Reset Zoom"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "d"],
       description: ["Bookmark"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "shift-left", "n"],
       description: ["Incognito"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "shift-left", "tab"],
       description: ["Previous Tab"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "shift-left", "b"],
       description: ["Bookmarks Bar"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "shift-left", "delete"],
       description: ["Clear Data"],
-      tags: ["google chrome"],
     },
     {
       keys: ["ctrl-left", "shift-left", "i"],
       description: ["DevTools"],
-      tags: ["google chrome"],
     },
     {
       keys: ["esc"],
       description: ["Reset the held keys"],
-      tags: ["kbvr"],
     },
     {
       keys: ["s"],
       description: ["Jump to the shortcut search"],
-      tags: ["kbvr"],
     },
     {
       keys: ["j"],
       description: ["Show or hide the JSON editor"],
-      tags: ["kbvr"],
     },
     {
       keys: ["ctrl-left"],
@@ -137,7 +112,6 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
     {
       keys: ["1"],
       description: ["👋 Hello! Welcome to the introduction diagram."],
-      tags: ["tutorial"],
     },
     {
       keys: ["ctrl-left", "shift-left"],
@@ -148,35 +122,30 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
       description: [
         "❓ Shortcuts display their descriptions when they are within one key press of completion",
       ],
-      tags: ["tutorial"],
     },
     {
       keys: ["4"],
       description: [
         "↙️ Try clicking the bottom-left 'Ctrl' key to review common Google Chrome shortcuts inside this diagram",
       ],
-      tags: ["tutorial"],
     },
     {
       keys: ["2"],
       description: [
         'ℹ️ "Diagrams" are groups of related key-binds that are displayed on a keyboard "Layout".',
       ],
-      tags: ["tutorial"],
     },
     {
       keys: ["5"],
       description: [
         "👓 kbvr also has its own set of shortcuts, and they are already visible on this diagram. Try them and see if they work.",
       ],
-      tags: ["tutorial"],
     },
     {
       keys: ["6"],
       description: [
         "🗨️ To explore a diagram, point at the shortcuts in the list below the keyboard. Click any key to see and edit its keybinds in the panel on the right.",
       ],
-      tags: ["tutorial"],
     },
   ],
 };

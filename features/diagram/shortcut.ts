@@ -5,7 +5,6 @@ import { Layout } from "../spec/layoutSchema";
 export type EditableShortcut = {
   keys: string; // e.g. "Ctrl + Shift + T"; the last key completes the shortcut
   description: string; // one action per line
-  tags: string; // comma separated, so a tag can contain spaces
   mode: string; // empty for no mode
 };
 
@@ -74,16 +73,9 @@ export function toEditable(
       })
       .join(" + "),
     description: shortcut.description.join("\n"),
-    tags: shortcut.tags?.join(", ") ?? "",
     mode: shortcut.mode ?? "",
   };
 }
-
-const splitList = (text: string, separator: string) =>
-  text
-    .split(separator)
-    .map((item) => item.trim())
-    .filter(Boolean);
 
 export function validateShortcut(
   input: EditableShortcut,
@@ -91,11 +83,12 @@ export function validateShortcut(
   otherShortcuts: Shortcut[],
 ): ValidationResult {
   const keys = parseKeys(input.keys, labels);
-  const tags = splitList(input.tags, ",");
   const data: Shortcut = {
     keys,
-    description: splitList(input.description, "\n"),
-    tags: tags.length > 0 ? tags : undefined,
+    description: input.description
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean),
     mode: input.mode || undefined,
   };
   const errors: FieldErrors = {};

@@ -19,28 +19,23 @@ It is represented as a JSON object with the following structure.
   "shortcuts": [
     {
       "keys": ["ctrl-left", "t"],
-      "description": ["Open a new tab"],
-      "tags": ["tab", "navigation"]
+      "description": ["Open a new tab"]
     },
     {
       "keys": ["ctrl-left", "w"],
-      "description": ["Close current tab"],
-      "tags": ["tab"]
+      "description": ["Close current tab"]
     },
     {
       "keys": ["ctrl-left", "shift-left", "t"],
-      "description": ["Reopen last closed tab"],
-      "tags": ["tab", "history"]
+      "description": ["Reopen last closed tab"]
     },
     {
       "keys": ["ctrl-left", "l"],
-      "description": ["Focus address bar"],
-      "tags": ["navigation"]
+      "description": ["Focus address bar"]
     },
     {
       "keys": ["ctrl-left", "shift-left", "n"],
-      "description": ["Open new incognito window"],
-      "tags": ["window", "privacy"]
+      "description": ["Open new incognito window"]
     }
   ]
 }
@@ -62,7 +57,6 @@ It is represented as a JSON object with the following structure.
 | ------------- | -------- | -------- | ---------------------------------------------------------------- |
 | `keys`        | string[] | yes      | Key combination to trigger                                       |
 | `description` | string[] | yes      | One or more descriptions (for conflicts)                         |
-| `tags`        | string[] | no       | For grouping and filtering                                       |
 | `mode`        | string   | no       | Which of the diagram's declared `modes` this shortcut belongs to |
 
 The physical key a description renders on is not stored — it's inferred as the last element of `keys`.

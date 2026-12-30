@@ -23,7 +23,6 @@ Leave out `createdBy` and `intendedLayout` entirely — kbvr / user fills those 
 
 - `keys` (string[], required) — 1 to 5 key IDs, modifiers first, trigger key last; every ID must exist in the Layout file
 - `description` (string[], required) — normally just one string; more than one only if the same key combo genuinely does two different things
-- `tags` (string[], optional) — free-form grouping labels, e.g. app or category name
 - `mode` (string, optional) — must exactly match one entry in the diagram's top-level `modes`
 
 ## Layout object
@@ -47,14 +46,12 @@ Each `Key` is `{ "id": string | null, "label": string, "widthScale"?: number }`.
     {
       "keys": ["shift-left", "g"],
       "description": ["Go to bottom of file"],
-      "mode": "normal",
-      "tags": ["navigation"]
+      "mode": "normal"
     },
     {
       "keys": ["ctrl-left", "r"],
       "description": ["Redo"],
-      "mode": "normal",
-      "tags": ["editing"]
+      "mode": "normal"
     }
   ]
 }

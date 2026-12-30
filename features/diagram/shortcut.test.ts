@@ -95,12 +95,8 @@ it("rejects an empty description", () => {
   ).toBeDefined();
 });
 
-it("splits tags and drops empty fields", () => {
-  expect(validate({ tags: "tab,, google chrome " }).data?.tags).toEqual([
-    "tab",
-    "google chrome",
-  ]);
-  const { data } = validate({ tags: "", mode: "" });
-  expect(data?.tags).toBeUndefined();
+it("drops an empty mode", () => {
+  const { data } = validate({ mode: "" });
+  expect(data).toBeDefined();
   expect(data?.mode).toBeUndefined();
 });

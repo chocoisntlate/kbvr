@@ -9,8 +9,8 @@ import { buttonClasses } from "@/features/ui/buttonClasses";
 // The rest of the introduction explains the editor, which isn't on this page.
 const DEMO_DIAGRAM = {
   ...INTRODUCTION_DIAGRAM,
-  shortcuts: INTRODUCTION_DIAGRAM.shortcuts.filter(
-    ({ tags }) => !tags?.includes("kbvr") && !tags?.includes("tutorial"),
+  shortcuts: INTRODUCTION_DIAGRAM.shortcuts.filter(({ keys }) =>
+    keys.includes("ctrl-left"),
   ),
 };
 

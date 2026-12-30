@@ -100,17 +100,6 @@ export function KeybindForm({
           />
         )}
       </Field>
-      <Field label="Tags, separated by commas" error={errors.tags}>
-        {(props) => (
-          <input
-            {...props}
-            autoComplete="off"
-            className={INPUT}
-            value={fields.tags}
-            onChange={(e) => change({ tags: e.target.value })}
-          />
-        )}
-      </Field>
 
       {isNamingMode ? (
         <form

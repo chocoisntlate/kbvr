@@ -42,5 +42,5 @@ export function makeLayout(rows?: Key[][]): Layout {
 export function makeEditable(
   overrides: Partial<EditableShortcut> = {},
 ): EditableShortcut {
-  return { keys: "a", description: "x", tags: "", mode: "", ...overrides };
+  return { keys: "a", description: "x", mode: "", ...overrides };
 }
