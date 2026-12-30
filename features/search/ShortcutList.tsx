@@ -1,6 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { ActionList } from "../diagram/ActionList";
 import { getDisplayKey, getKeyLabels, haveSameKeys } from "../diagram/shortcut";
 import {
@@ -9,7 +16,8 @@ import {
   usePressedKeys,
 } from "../keyboard/KeyboardContext";
 import { useFocusShortcut } from "../ui/useFocusShortcut";
-import { searchShortcuts } from "./searchShortcuts";
+import { moveInColumns } from "./moveInColumns";
+import { searchShortcuts, type ShortcutGroup } from "./searchShortcuts";
 
 export function ShortcutList() {
   const { keyDiagram, keyLayout } = useKeyboardContent();
@@ -40,6 +48,8 @@ export function ShortcutList() {
     preview(null);
   };
 
+  usePackedColumns(listRef, groups, showModes);
+
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Enter" && activeIndex !== -1) {
       e.preventDefault();
@@ -47,24 +57,33 @@ export function ShortcutList() {
       return;
     }
 
-    const columns = getComputedStyle(
-      listRef.current!,
-    ).gridTemplateColumns.split(" ").length;
-    const step = {
-      ArrowDown: columns,
-      ArrowUp: -columns,
-      ArrowRight: 1,
-      ArrowLeft: -1,
-    }[e.key];
-    if (!step || groups.length === 0) return;
+    if (
+      e.key !== "ArrowDown" &&
+      e.key !== "ArrowUp" &&
+      e.key !== "ArrowRight" &&
+      e.key !== "ArrowLeft"
+    ) {
+      return;
+    }
+    if (groups.length === 0) return;
     // Until a result is picked, left and right move the text cursor.
     if (activeIndex === -1 && /Left|Right/.test(e.key)) return;
 
     e.preventDefault();
-    const next = activeIndex === -1 ? 0 : activeIndex + step;
-    if (next < 0 || next >= groups.length) return;
+    const items = [...listRef.current!.children] as HTMLElement[];
+    const next =
+      activeIndex === -1
+        ? 0
+        : moveInColumns(
+            items.map(({ offsetLeft, offsetTop }) => ({
+              left: offsetLeft,
+              top: offsetTop,
+            })),
+            activeIndex,
+            e.key,
+          );
     preview(next);
-    listRef.current!.children[next].scrollIntoView({ block: "nearest" });
+    items[next].scrollIntoView({ block: "nearest" });
   };
 
   return (
@@ -109,7 +128,7 @@ export function ShortcutList() {
           id="shortcut-list"
           role="listbox"
           aria-label="Shortcuts"
-          className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] content-start gap-x-4 gap-y-0.5 lg:absolute lg:inset-0 lg:overflow-y-auto"
+          className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] content-start items-start gap-x-4 lg:absolute lg:inset-0 lg:overflow-y-auto lg:[scrollbar-gutter:stable]"
           // Keeps the search box focused, so the arrow keys go on working.
           onMouseDown={(e) => e.preventDefault()}
           onMouseLeave={() => preview(null)}
@@ -126,7 +145,7 @@ export function ShortcutList() {
                 aria-selected={isPinned}
                 onMouseEnter={() => preview(index)}
                 onClick={() => pin(index)}
-                className={`flex cursor-pointer items-start justify-between gap-2.5 rounded px-1.5 py-1 text-[13.5px] ${
+                className={`flex cursor-pointer items-baseline gap-3 rounded px-1.5 py-1 text-[13.5px] ${
                   isPinned
                     ? "bg-selected text-selected-ink"
                     : index === activeIndex
@@ -134,20 +153,20 @@ export function ShortcutList() {
                       : ""
                 }`}
               >
-                <div className="min-w-0 wrap-anywhere">
+                <span
+                  className={`w-28 shrink-0 font-semibold wrap-anywhere ${
+                    isPinned || index === activeIndex ? "" : "text-accent"
+                  }`}
+                >
+                  {combo}
+                </span>
+                <div className="min-w-0 flex-1 wrap-anywhere">
                   <ActionList
                     shortcuts={shortcuts}
                     showModes={showModes}
                     highlight={query.trim()}
                   />
                 </div>
-                <span
-                  className={`shrink-0 font-semibold ${
-                    isPinned || index === activeIndex ? "" : "text-accent"
-                  }`}
-                >
-                  {combo}
-                </span>
               </li>
             );
           })}
@@ -155,4 +174,44 @@ export function ShortcutList() {
       </div>
     </section>
   );
+}
+
+const ROW_HEIGHT = 4;
+const GAP = 4;
+
+/**
+ * Packs the columns, so that a tall item leaves no empty space beside it: rows
+ * become a few pixels high and every item spans as many as it needs. The grid
+ * then puts each next item in the column with the most room.
+ */
+function usePackedColumns(
+  listRef: RefObject<HTMLUListElement | null>,
+  groups: ShortcutGroup[],
+  showModes: boolean,
+) {
+  useLayoutEffect(() => {
+    const list = listRef.current!;
+    const items = [...list.children] as HTMLElement[];
+
+    const pack = () => {
+      // All reads before all writes, so the browser lays out only once.
+      const heights = items.map((item) => item.offsetHeight + GAP);
+      list.style.gridAutoRows = `${ROW_HEIGHT}px`;
+      items.forEach((item, i) => {
+        item.style.gridRowEnd = `span ${Math.ceil(heights[i] / ROW_HEIGHT)}`;
+      });
+    };
+
+    // Right away, or new items would overlap for a moment.
+    pack();
+    // Text wraps differently in another width.
+    const observer = new ResizeObserver(pack);
+    observer.observe(list);
+    // The fallback font can wrap differently too.
+    document.fonts.addEventListener("loadingdone", pack);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", pack);
+    };
+  }, [listRef, groups, showModes]);
 }
