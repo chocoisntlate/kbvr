@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useLayoutEffect,
   useMemo,
@@ -114,9 +115,17 @@ export function ShortcutList() {
 
       {groups.length === 0 && (
         <p className="px-1.5 text-mute">
-          {query.trim()
-            ? "No shortcuts found"
-            : "No shortcuts yet. Click a key to add one."}
+          {query.trim() ? (
+            "No shortcuts found"
+          ) : (
+            <>
+              No shortcuts yet. Click a key to add one, or{" "}
+              <Link href="/ai" className="font-medium text-accent underline">
+                make the diagram with AI
+              </Link>
+              .
+            </>
+          )}
         </p>
       )}
 

@@ -2,7 +2,7 @@
 
 Interactive keyboard shortcut visualization tool. Create, view, import, and export [Diagrams](#diagram) and [Layouts](#layout).
 
-Don't want to write JSON by hand? Use [PROMPT.md](./PROMPT.md) to have an AI generate a Diagram for you from any keybinding reference.
+Don't want to write JSON by hand? Use [PROMPT.md](./PROMPT.md) to have any AI make a Diagram from a list, a config file, a screenshot or just an app's name. [kbvr.dev/ai](https://kbvr.dev/ai) explains how and copies it with the key IDs of your default layout.
 
 ## Diagram
 
