@@ -2,20 +2,15 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
-import type { ButtonTone } from "./buttonClasses";
-import { KeyHint } from "./KeyHint";
 
 /** A button that opens a short list of actions below it. */
 export function MenuButton({
   label,
-  tone,
   items,
 }: {
   label: string;
-  tone?: ButtonTone;
   items: {
     label: string;
-    keyHint?: string;
     /** Whether this is the picked one of several choices. */
     isCurrent?: boolean;
     /** Sets this item and those after it apart with a line. */
@@ -51,11 +46,7 @@ export function MenuButton({
         ref.current?.querySelector("button")?.focus();
       }}
     >
-      <Button
-        tone={tone}
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-      >
+      <Button onClick={() => setIsOpen((prev) => !prev)} aria-expanded={isOpen}>
         <span className="inline-block max-w-60 truncate align-bottom">
           {label}
         </span>
@@ -87,7 +78,6 @@ export function MenuButton({
               >
                 {item.isCurrent && <span aria-hidden>✓ </span>}
                 {item.label}
-                {item.keyHint && <KeyHint>{item.keyHint}</KeyHint>}
               </button>
             </Fragment>
           ))}

@@ -32,8 +32,7 @@ export default async function AiPage() {
             new diagram
           </Link>{" "}
           and add the JSON you get back. Either save it as a .json file and
-          choose Import, then Diagram, or open the JSON editor and replace all
-          of its text.
+          choose Import, or open the JSON editor and replace all of its text.
         </li>
         <li>
           To show it on another keyboard, open the Layout menu above the

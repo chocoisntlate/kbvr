@@ -1,15 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import { Button } from "@/features/ui/Button";
 import { FileInput } from "@/features/ui/FileInput";
-import { MenuButton } from "@/features/ui/MenuButton";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 import { DiagramSchema } from "../spec/diagramSchema";
-import { LayoutSchema } from "../spec/layoutSchema";
 import { importJsonFile } from "./importExportUtil";
 import type { AskFirst } from "./useUnsavedChangesGuard";
 
-export function ImportMenuButton({
+export function ImportButton({
   askFirst,
   onImportError,
 }: {
@@ -17,34 +16,17 @@ export function ImportMenuButton({
   /** Called with a message when an import fails, and with null when one succeeds. */
   onImportError: (message: string | null) => void;
 }) {
-  const {
-    setKeyDiagram,
-    setSavedDiagram,
-    setCurrentDiagramMeta,
-    showLayout,
-    addLayout,
-  } = useKeyboardContent();
-  const diagramInputRef = useRef<HTMLInputElement>(null);
-  const layoutInputRef = useRef<HTMLInputElement>(null);
+  const { setKeyDiagram, setSavedDiagram, setCurrentDiagramMeta, showLayout } =
+    useKeyboardContent();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   return (
     <>
-      <MenuButton
-        label="Import"
-        items={[
-          {
-            label: "Diagram",
-            onSelect: () => askFirst(() => diagramInputRef.current?.click()),
-          },
-          {
-            label: "Layout",
-            onSelect: () => layoutInputRef.current?.click(),
-          },
-        ]}
-      />
-
+      <Button onClick={() => askFirst(() => inputRef.current?.click())}>
+        Import
+      </Button>
       <FileInput
-        inputRef={diagramInputRef}
+        inputRef={inputRef}
         label="Diagram file"
         onFile={(file) =>
           importJsonFile({
@@ -59,19 +41,6 @@ export function ImportMenuButton({
               showLayout(0);
               onImportError(null);
             },
-            onError: onImportError,
-          })
-        }
-      />
-      <FileInput
-        inputRef={layoutInputRef}
-        label="Layout file"
-        onFile={(file) =>
-          importJsonFile({
-            file,
-            kind: "layout",
-            schema: LayoutSchema,
-            onLoad: (data) => onImportError(addLayout(data)),
             onError: onImportError,
           })
         }

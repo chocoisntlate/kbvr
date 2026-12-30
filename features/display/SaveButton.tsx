@@ -3,18 +3,17 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSavePost } from "@/features/posts/useSavePost";
-import { MenuButton } from "@/features/ui/MenuButton";
+import { Button } from "@/features/ui/Button";
+import { KeyHint } from "@/features/ui/KeyHint";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 import type { AskFirst } from "./useUnsavedChangesGuard";
 
-export function SaveMenuButton({
+export function SaveButton({
   askFirst,
   onSaveError,
-  onLayoutSaved,
 }: {
   askFirst: AskFirst;
   onSaveError: (message: string | null) => void;
-  onLayoutSaved: () => void;
 }) {
   const router = useRouter();
   const {
@@ -22,7 +21,6 @@ export function SaveMenuButton({
     setSavedDiagram,
     currentDiagramMeta,
     setCurrentDiagramMeta,
-    keyLayout,
   } = useKeyboardContent();
 
   const callbacks = {
@@ -41,10 +39,6 @@ export function SaveMenuButton({
       onMetaChange: setCurrentDiagramMeta,
       onSaved: () => setSavedDiagram(keyDiagram),
     },
-    callbacks,
-  );
-  const layoutSave = useSavePost(
-    { kind: "layout", data: keyLayout, onSaved: onLayoutSaved },
     callbacks,
   );
 
@@ -69,25 +63,19 @@ export function SaveMenuButton({
 
   return (
     <div ref={ref}>
-      <MenuButton
-        label={diagramSave.isSaving || layoutSave.isSaving ? "Saving…" : "Save"}
+      <Button
         tone="primary"
-        items={[
-          {
-            label: diagramSave.isCopy ? "Copy of diagram" : "Diagram",
-            keyHint: "Ctrl S",
-            onSelect: diagramSave.handleClick,
-            disabled: diagramSave.isSaving,
-          },
-          {
-            label: "Layout",
-            onSelect: layoutSave.handleClick,
-            disabled: layoutSave.isSaving,
-          },
-        ]}
-      />
+        onClick={diagramSave.handleClick}
+        disabled={diagramSave.isSaving}
+      >
+        {diagramSave.isSaving
+          ? "Saving…"
+          : diagramSave.isCopy
+            ? "Save a copy"
+            : "Save"}
+        <KeyHint>Ctrl S</KeyHint>
+      </Button>
       {diagramSave.dialog}
-      {layoutSave.dialog}
     </div>
   );
 }

@@ -118,7 +118,7 @@ export function useSavePost(
   const dialog =
     step === "visibility-new" ? (
       <VisibilityDialog
-        title={`Save this ${kind}`}
+        title={kind === "layout" ? "Publish this layout" : "Save this diagram"}
         onCancel={() => setStep(null)}
         onConfirm={handleConfirmNew}
       />
