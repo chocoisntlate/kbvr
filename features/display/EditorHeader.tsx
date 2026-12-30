@@ -16,7 +16,7 @@ import { SaveMenuButton } from "./SaveMenuButton";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
 export function EditorHeader() {
-  const { keyDiagram, keyLayout } = useKeyboardContent();
+  const { keyDiagram } = useKeyboardContent();
   const { isJsonEditorVisible, setJsonEditorVisible } = useKeyboardUI();
   const { setPressedKeys } = usePressedKeys();
   const { askFirst, dialog } = useUnsavedChangesGuard();
@@ -63,7 +63,6 @@ export function EditorHeader() {
               {keyDiagram.description}
             </button>
           )}
-          <p className="text-mute">Layout: {keyLayout.name}</p>
         </div>
 
         <div className="hidden flex-wrap items-center gap-1.5 lg:flex">

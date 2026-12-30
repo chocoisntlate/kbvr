@@ -16,6 +16,8 @@ export function MenuButton({
   items: {
     label: string;
     keyHint?: string;
+    /** Whether this is the picked one of several choices. */
+    isCurrent?: boolean;
     onSelect: () => void;
     disabled?: boolean;
   }[];
@@ -52,7 +54,9 @@ export function MenuButton({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
       >
-        {label}
+        <span className="inline-block max-w-60 truncate align-bottom">
+          {label}
+        </span>
         <span aria-hidden className="ml-1 opacity-60">
           ▾
         </span>
@@ -60,17 +64,19 @@ export function MenuButton({
 
       {isOpen && (
         <div className="absolute top-full right-0 z-20 mt-1 flex min-w-full flex-col rounded bg-selected p-1 text-selected-ink">
-          {items.map((item) => (
+          {items.map((item, index) => (
             <button
-              key={item.label}
+              key={index} // labels can repeat
               type="button"
               disabled={item.disabled}
+              aria-current={item.isCurrent}
               onClick={() => {
                 setIsOpen(false);
                 item.onSelect();
               }}
-              className="rounded px-2.5 py-1.5 text-left whitespace-nowrap not-disabled:hover:bg-accent not-disabled:hover:text-accent-ink disabled:opacity-50"
+              className="rounded max-w-80 truncate px-2.5 py-1.5 text-left not-disabled:hover:bg-accent not-disabled:hover:text-accent-ink disabled:opacity-50"
             >
+              {item.isCurrent && <span aria-hidden>✓ </span>}
               {item.label}
               {item.keyHint && <KeyHint>{item.keyHint}</KeyHint>}
             </button>

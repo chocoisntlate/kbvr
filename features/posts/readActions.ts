@@ -9,12 +9,13 @@ import {
   getUserSavedLayouts,
   getSavedDiagramIds,
   getSavedLayoutIds,
+  getLayoutById,
   getUserDefaultLayoutId,
   type SearchPostsResult,
 } from "./queries";
 import { DiagramPostSummary, LayoutPostSummary } from "./types";
 import type { Diagram } from "@/features/spec/diagramSchema";
-import type { Layout } from "@/features/spec/layoutSchema";
+import { LayoutSchema, type Layout } from "@/features/spec/layoutSchema";
 
 export async function searchPostsAction(
   type: "diagram" | "layout",
@@ -78,6 +79,21 @@ export async function getLibraryDataAction(): Promise<LibraryData> {
     layouts: dedupeById(ownedLayouts, savedLayouts),
     defaultLayoutId,
   };
+}
+
+/** The layouts the user owns or saved. */
+export async function getMyLayoutsAction(): Promise<LayoutPostSummary[]> {
+  const [owned, saved] = await Promise.all([
+    getUserOwnedLayoutSummaries(),
+    getUserSavedLayouts(),
+  ]);
+  return dedupeById(owned, saved).map(({ post }) => post);
+}
+
+/** A layout to copy into a diagram, or null if it can't be used. */
+export async function getLayoutAction(id: string): Promise<Layout | null> {
+  const result = await getLayoutById(id);
+  return LayoutSchema.safeParse(result?.post.data).data ?? null;
 }
 
 /*

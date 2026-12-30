@@ -183,8 +183,11 @@ export async function searchPosts(
     let builder = supabase
       .from(table)
       .select(LIST_COLUMNS[table])
-      .eq("is_public", true)
-      .order("created_at", { ascending: false });
+      .eq("is_public", true);
+    if (type === "layout") {
+      builder = builder.order("is_official", { ascending: false });
+    }
+    builder = builder.order("created_at", { ascending: false });
 
     const term = sanitizeSearchTerm(query);
     if (term) {
