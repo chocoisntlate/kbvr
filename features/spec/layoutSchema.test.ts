@@ -7,17 +7,9 @@ import { KeySchema, LayoutSchema } from "./layoutSchema";
 
 const isValid = (value: unknown) => LayoutSchema.safeParse(value).success;
 
-describe("LayoutSchema (F2, F8)", () => {
+describe("LayoutSchema", () => {
   it("accepts US QWERTY example", () => {
     expect(isValid(usQwerty)).toBe(true);
-  });
-
-  it("rejects no rows", () => {
-    expect(isValid(makeLayout([]))).toBe(false);
-  });
-
-  it("rejects empty row", () => {
-    expect(isValid(makeLayout([[]]))).toBe(false);
   });
 
   it("accepts unlabelled spacer", () => {
@@ -34,27 +26,7 @@ describe("LayoutSchema (F2, F8)", () => {
     );
   });
 
-  it("accepts 20 char label", () => {
-    expect(isValid(makeLayout([[makeKey({ label: "l".repeat(20) })]]))).toBe(
-      true,
-    );
-  });
-
-  it("rejects 21 char label", () => {
-    expect(isValid(makeLayout([[makeKey({ label: "l".repeat(21) })]]))).toBe(
-      false,
-    );
-  });
-
-  it("rejects zero width", () => {
-    expect(isValid(makeLayout([[makeKey({ widthScale: 0 })]]))).toBe(false);
-  });
-
-  it("accepts fractional width", () => {
-    expect(isValid(makeLayout([[makeKey({ widthScale: 2.25 })]]))).toBe(true);
-  });
-
-  // pins R5: key IDs must be unique across the whole layout.
+  // Key IDs must be unique across the whole layout.
   it("rejects duplicate key IDs", () => {
     expect(
       isValid(

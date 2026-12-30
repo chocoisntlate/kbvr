@@ -7,10 +7,8 @@ export type SupabaseEnv = {
 };
 
 /*
- * Reads the local stack's URL and keys from the Supabase CLI. Shared by the
- * integration tests (test/integration/globalSetup.ts) and the system tests
- * (playwright.config.ts). Fails fast when the stack is not running, rather
- * than letting each test time out.
+ * Reads the local stack's URL and keys from the Supabase CLI. Fails fast when
+ * the stack is not running, rather than letting each test time out.
  */
 export function readSupabaseStatus(): SupabaseEnv {
   let status: Record<string, string>;

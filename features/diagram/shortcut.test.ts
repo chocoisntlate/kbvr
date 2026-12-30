@@ -15,7 +15,7 @@ function validate(draft: EditableShortcut[], index = draft.length - 1) {
   return validateShortcut(draft[index], { index, draft, validKeyIds });
 }
 
-describe("validateShortcut (F3)", () => {
+describe("validateShortcut", () => {
   it("accepts known keys", () => {
     const result = validate([
       makeEditable({ modifierKeys: "ctrl-left", triggerKey: "t" }),
@@ -83,7 +83,7 @@ describe("validateShortcut (F3)", () => {
     expect(normalizeShortcut(makeEditable({ tags: "" })).tags).toBeUndefined();
   });
 
-  // pins R3: more than four modifiers must be an error, not silently truncated.
+  // More than four modifiers must be an error, not silently truncated.
   it("rejects too many modifiers", () => {
     const result = validate([
       makeEditable({
@@ -94,7 +94,7 @@ describe("validateShortcut (F3)", () => {
     expect(result.success).toBe(false);
   });
 
-  // Added after the LO4 analysis: a cleared mode ("") means "no mode".
+  // A cleared mode ("") means "no mode".
   it("treats cleared mode as no mode", () => {
     const result = validate([
       makeEditable({
@@ -108,12 +108,7 @@ describe("validateShortcut (F3)", () => {
     if (!result.success)
       expect(result.errors.triggerKey).toContain("Duplicate");
   });
-});
 
-// White-box: cases added for branches that coverage showed were never taken.
-describe("validateShortcut (F3), white-box", () => {
-  // Takes parseKeys' "no trigger" branch (shortcut.ts:52) and the schema's
-  // `keys` error being mapped to the trigger field (shortcut.ts:127).
   it("reports empty keys on the trigger field", () => {
     const result = validate([
       makeEditable({ modifierKeys: "", triggerKey: "" }),

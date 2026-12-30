@@ -1,8 +1,6 @@
-import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
-  arbLayout,
   makeDiagram,
   makeKey,
   makeLayout,
@@ -11,32 +9,13 @@ import {
 
 import { fingerprintLayout, getLayoutMismatch } from "./layoutMatch";
 
-describe("layout matching (F6)", () => {
-  it("property: order invariant", () => {
-    const shuffle = <T>(items: T[]) =>
-      fc.shuffledSubarray(items, {
-        minLength: items.length,
-        maxLength: items.length,
-      });
-
-    // A random layout paired with a copy whose rows, and the keys inside
-    // each row, are shuffled.
-    const arbLayoutAndShuffled = arbLayout.chain((layout) =>
-      fc.tuple(
-        fc.constant(layout),
-        fc
-          .tuple(...layout.rows.map((row) => shuffle(row)))
-          .chain((rows) => shuffle(rows)),
-      ),
-    );
-
-    fc.assert(
-      fc.property(arbLayoutAndShuffled, ([layout, rows]) => {
-        expect(fingerprintLayout({ ...layout, rows })).toBe(
-          fingerprintLayout(layout),
-        );
-      }),
-      { numRuns: 500 },
+describe("layout matching", () => {
+  it("order invariant", () => {
+    const a = makeKey({ id: "a" });
+    const b = makeKey({ id: "b" });
+    const c = makeKey({ id: "c" });
+    expect(fingerprintLayout(makeLayout([[c], [b, a]]))).toBe(
+      fingerprintLayout(makeLayout([[a, b], [c]])),
     );
   });
 

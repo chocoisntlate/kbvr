@@ -10,9 +10,6 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
 # next.js
 /.next/
 /out/
@@ -39,15 +36,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# playwright
-/test-results/
-/playwright-report/
-/playwright/.cache/
-
-# benchmark output
-/bench-results/
-
-# mutation testing
-/reports/
-.stryker-tmp/

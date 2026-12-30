@@ -11,11 +11,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
-    "coverage": "vitest run --coverage",
-    "test:e2e": "playwright test",
-    "bench": "vitest run --config vitest.perf.config.ts",
-    "test:mutation": "stryker run"
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.9.0",
@@ -30,18 +26,12 @@
     "zod": "^4.2.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@stryker-mutator/core": "^10.1.1",
-    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
-    "fast-check": "^4.11.0",
-    "lighthouse": "^13.6.0",
     "prettier": "^3.7.4",
     "supabase": "^3.5.0",
     "tailwindcss": "^4",

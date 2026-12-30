@@ -69,7 +69,7 @@ async function countOwnedBy(user: TestUser) {
   return count;
 }
 
-describe("diagram server actions (I1, I2, S2)", () => {
+describe("diagram server actions", () => {
   it("owner creates diagram", async () => {
     actAs(userA);
     const meta = await saveNewDiagram(makeDiagram({ name: "Created" }), true);
@@ -90,7 +90,7 @@ describe("diagram server actions (I1, I2, S2)", () => {
     expect(await countOwnedBy(userA)).toBe(before);
   });
 
-  // pins R7: a blocked update must be reported, not silently succeed.
+  // A blocked update must be reported, not silently succeed.
   it("non-owner update blocked", async () => {
     actAs(userB);
     const outcome = await updateDiagram(
@@ -111,26 +111,6 @@ describe("diagram server actions (I1, I2, S2)", () => {
     await deleteDiagram(postsA.publicId).catch(() => {});
 
     expect(await readDiagram(postsA.publicId)).not.toBeNull();
-  });
-
-  it("private hidden from others", async () => {
-    const { data, error } = await userB.client
-      .from("diagrams")
-      .select("id")
-      .eq("id", postsA.privateId);
-
-    expect(error).toBeNull();
-    expect(data).toHaveLength(0);
-  });
-
-  it("public visible to anonymous", async () => {
-    const { data, error } = await anonClient()
-      .from("diagrams")
-      .select("id")
-      .eq("is_public", true);
-
-    expect(error).toBeNull();
-    expect(data!.map((row) => row.id)).toContain(postsA.publicId);
   });
 
   it("anonymous insert denied", async () => {

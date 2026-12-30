@@ -9,7 +9,7 @@ const newTab = makeShortcut({
   description: ["New tab"],
 });
 
-describe("getKeyDescription (F5)", () => {
+describe("getKeyDescription", () => {
   it.each([
     { name: "full combo", pressed: ["ctrl-left", "t"], expected: ["New tab"] },
     { name: "modifier held", pressed: ["ctrl-left"], expected: ["New tab"] },

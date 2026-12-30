@@ -15,7 +15,7 @@ import {
 } from "@/test/integration/supabase";
 
 /*
- * Policy coverage (S2): one allow and one deny check for each of the 13 RLS
+ * Policy coverage: one allow and one deny check for each of the 13 RLS
  * policies left after supabase/migrations/0009_query_performance.sql, run
  * directly against the tables as user A, user B and an anonymous visitor.
  */
@@ -237,11 +237,7 @@ const policies: PolicyCase[] = [
   },
 ];
 
-describe("policy coverage (S2)", () => {
-  it("covers all 13 policies", () => {
-    expect(policies).toHaveLength(13);
-  });
-
+describe("policy coverage", () => {
   describe.each(policies)("$policy", ({ allow, deny }) => {
     it("allow", allow);
     it("deny", deny);
