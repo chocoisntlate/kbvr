@@ -25,7 +25,7 @@ import { KeybindForm } from "./KeybindForm";
 /** Shows and edits the keybinds of the key that was clicked last. */
 export function KeyPanel() {
   const { keyDiagram, setKeyDiagram, keyLayout } = useKeyboardContent();
-  const { activeMode, setActiveMode, isJsonEditorVisible } = useKeyboardUI();
+  const { activeMode, setActiveMode, jsonView } = useKeyboardUI();
   const { pressedKeys, setPressedKeys } = usePressedKeys();
   const [isCollapsed, setIsCollapsed] = useState(false);
   // Which keybind to open when several use the held keys, one per mode.
@@ -107,7 +107,7 @@ export function KeyPanel() {
       shortcuts: shortcuts.toSpliced(index, 1),
     }));
 
-  if (isJsonEditorVisible) return null; // the JSON editor takes its place
+  if (jsonView) return null; // the JSON editor takes its place
 
   if (isCollapsed) {
     return (

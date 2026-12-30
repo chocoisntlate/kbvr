@@ -7,7 +7,7 @@ import { MAX_LAYOUTS } from "../spec/diagramSchema";
 import { MenuButton } from "../ui/MenuButton";
 import { Notice } from "../ui/Notice";
 import { AddLayoutDialog } from "./AddLayoutDialog";
-import { useKeyboardContent } from "./KeyboardContext";
+import { useKeyboardContent, useKeyboardUI } from "./KeyboardContext";
 
 /** Picks which of the diagram's layouts is shown, and what to do with it. */
 export function LayoutMenu() {
@@ -19,6 +19,7 @@ export function LayoutMenu() {
     addLayout,
     removeLayout,
   } = useKeyboardContent();
+  const { setJsonView } = useKeyboardUI();
   const [isAdding, setIsAdding] = useState(false);
   const [notice, setNotice] = useState<{
     text: string;
@@ -64,9 +65,19 @@ export function LayoutMenu() {
           ...(layouts.length > 0
             ? [{ label: "Remove this layout", onSelect: removeLayout }]
             : []),
+          // Not for the standard layout, which isn't part of the diagram.
+          ...(layouts.length > 0
+            ? [
+                {
+                  label: "Edit this layout as JSON",
+                  startsGroup: true,
+                  onSelect: () => setJsonView("layout"),
+                },
+              ]
+            : []),
           {
             label: "Export this layout",
-            startsGroup: true,
+            startsGroup: layouts.length === 0,
             onSelect: () => exportJson(keyLayout.name, keyLayout, "keylayout"),
           },
           {

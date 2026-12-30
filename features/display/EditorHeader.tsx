@@ -18,7 +18,7 @@ import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
 export function EditorHeader() {
   const { keyDiagram } = useKeyboardContent();
-  const { isJsonEditorVisible, setJsonEditorVisible } = useKeyboardUI();
+  const { jsonView, setJsonView } = useKeyboardUI();
   const { setPressedKeys } = usePressedKeys();
   const { askFirst, dialog } = useUnsavedChangesGuard();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -30,7 +30,7 @@ export function EditorHeader() {
       if (isTypingTarget(document.activeElement)) return;
 
       const key = e.key.toLowerCase();
-      if (key === "j") setJsonEditorVisible((prev) => !prev);
+      if (key === "j") setJsonView((prev) => (prev ? null : "diagram"));
       else if (key === "escape") setPressedKeys(new Set());
       else return;
       e.preventDefault();
@@ -38,7 +38,7 @@ export function EditorHeader() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [setJsonEditorVisible, setPressedKeys]);
+  }, [setJsonView, setPressedKeys]);
 
   return (
     <header className="flex flex-col gap-2 rounded bg-panel px-3.5 py-3">
@@ -64,9 +64,9 @@ export function EditorHeader() {
         <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
           <Button
             className="mr-2"
-            tone={isJsonEditorVisible ? "primary" : "neutral"}
-            aria-pressed={isJsonEditorVisible}
-            onClick={() => setJsonEditorVisible((prev) => !prev)}
+            tone={jsonView ? "primary" : "neutral"}
+            aria-pressed={jsonView !== null}
+            onClick={() => setJsonView((prev) => (prev ? null : "diagram"))}
           >
             JSON<KeyHint>J</KeyHint>
           </Button>

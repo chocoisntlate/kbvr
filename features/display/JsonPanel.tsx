@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { IBM_Plex_Mono } from "next/font/google";
 import { useKeyboardContent, useKeyboardUI } from "../keyboard/KeyboardContext";
 import { DiagramSchema } from "../spec/diagramSchema";
@@ -16,48 +15,30 @@ const plexMono = IBM_Plex_Mono({
   preload: false, // most visits never open this panel
 });
 
-/** Edits the diagram or layout as JSON, in the place of the key panel. */
+/** Edits the diagram or only its shown layout as JSON, instead of the key panel. */
 export function JsonPanel() {
-  const { isJsonEditorVisible } = useKeyboardUI();
-  const { layoutIndex } = useKeyboardContent();
-  const [target, setTarget] = useState<"diagram" | "layout">("diagram");
+  const { jsonView } = useKeyboardUI();
+  const { keyDiagram, layoutIndex } = useKeyboardContent();
 
-  if (!isJsonEditorVisible) return null;
-
-  const Editor = target === "diagram" ? DiagramJson : LayoutJson;
+  if (!jsonView) return null;
 
   return (
     <aside
       aria-label="JSON editor"
       className={`${sidePanelClasses} w-100 gap-2.5 px-3.5 py-3`}
     >
-      <Editor
-        // So that an edit still waiting to be applied can't reach another layout.
-        key={target === "layout" ? layoutIndex : undefined}
-        tabs={
-          <>
-            <Button
-              tone={target === "diagram" ? "primary" : "neutral"}
-              aria-pressed={target === "diagram"}
-              onClick={() => setTarget("diagram")}
-            >
-              Diagram
-            </Button>
-            <Button
-              tone={target === "layout" ? "primary" : "neutral"}
-              aria-pressed={target === "layout"}
-              onClick={() => setTarget("layout")}
-            >
-              Layout
-            </Button>
-          </>
-        }
-      />
+      {jsonView === "layout" && keyDiagram.layouts?.length ? (
+        // Keyed so that an edit still waiting to be applied can't reach
+        // another layout.
+        <LayoutJson key={layoutIndex} />
+      ) : (
+        <DiagramJson />
+      )}
     </aside>
   );
 }
 
-function DiagramJson({ tabs }: { tabs: React.ReactNode }) {
+function DiagramJson() {
   const { keyDiagram, setKeyDiagram } = useKeyboardContent();
   // Last, because they are by far the longest part.
   const { layouts, ...rest } = keyDiagram;
@@ -66,39 +47,43 @@ function DiagramJson({ tabs }: { tabs: React.ReactNode }) {
     setKeyDiagram,
     DiagramSchema,
   );
-  return <JsonEditor label="Diagram JSON" tabs={tabs} {...draft} />;
+  return <JsonEditor title="Diagram" {...draft} />;
 }
 
-function LayoutJson({ tabs }: { tabs: React.ReactNode }) {
+function LayoutJson() {
   const { keyLayout, setKeyLayout } = useKeyboardContent();
   const draft = useJsonDraft(keyLayout, setKeyLayout, LayoutSchema);
-  return <JsonEditor label="Layout JSON" tabs={tabs} {...draft} />;
+  return <JsonEditor title={`Layout: ${keyLayout.name}`} isPart {...draft} />;
 }
 
 function JsonEditor({
-  label,
-  tabs,
+  title,
+  isPart,
   text,
   onChange,
   onBlur,
   error,
 }: {
-  label: string;
-  tabs: React.ReactNode;
+  title: string;
+  /** Whether this is only a part of the diagram. */
+  isPart?: boolean;
 } & ReturnType<typeof useJsonDraft>) {
-  const { setJsonEditorVisible } = useKeyboardUI();
+  const { setJsonView } = useKeyboardUI();
 
   return (
     <>
+      <h2 className="text-[17px] font-semibold wrap-anywhere">{title}</h2>
       <div className="flex items-center gap-1.5">
-        {tabs}
+        {isPart && (
+          <Button onClick={() => setJsonView("diagram")}>Whole diagram</Button>
+        )}
         <span
           role="status"
           className={`ml-auto font-medium ${error ? "text-danger" : "text-accent"}`}
         >
           {error ? "Not applied" : "Applied"}
         </span>
-        <Button onClick={() => setJsonEditorVisible(false)}>
+        <Button onClick={() => setJsonView(null)}>
           Close<KeyHint>J</KeyHint>
         </Button>
       </div>
@@ -111,7 +96,7 @@ function JsonEditor({
         </p>
       )}
       <textarea
-        aria-label={label}
+        aria-label={`${title} JSON`}
         aria-invalid={!!error}
         aria-describedby={error ? "json-error" : undefined}
         spellCheck={false}

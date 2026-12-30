@@ -58,8 +58,9 @@ export const useKeyboardContent = () => {
 // ------------------------------------------------------------------
 
 type KeyboardUIType = {
-  isJsonEditorVisible: boolean;
-  setJsonEditorVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  /** What the JSON editor shows: the whole diagram, its shown layout or, when closed, null. */
+  jsonView: "diagram" | "layout" | null;
+  setJsonView: React.Dispatch<React.SetStateAction<KeyboardUIType["jsonView"]>>;
   activeMode: string | null;
   setActiveMode: React.Dispatch<React.SetStateAction<string | null>>;
 };
@@ -126,7 +127,7 @@ export function KeyboardContextProvider({
     initialDiagramMeta ?? null,
   );
 
-  const [isJsonEditorVisible, setJsonEditorVisible] = useState<boolean>(false);
+  const [jsonView, setJsonView] = useState<KeyboardUIType["jsonView"]>(null);
   const [activeMode, setActiveMode] = useState<string | null>(null);
 
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(() => new Set());
@@ -169,8 +170,8 @@ export function KeyboardContextProvider({
     >
       <KeyboardUIContext.Provider
         value={{
-          isJsonEditorVisible,
-          setJsonEditorVisible,
+          jsonView,
+          setJsonView,
           activeMode,
           setActiveMode,
         }}
