@@ -7,6 +7,7 @@ import {
 } from "@/features/posts/queries";
 import { DiagramPostCard } from "@/features/browse/DiagramPostCard";
 import { LayoutPostCard } from "@/features/browse/LayoutPostCard";
+import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +50,7 @@ export default async function PublicProfilePage({
   const savedLayoutIds = new Set(savedLayouts);
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
+    <PageMain>
       <h1 className="text-lg font-semibold">{displayName}</h1>
 
       <section className="flex flex-col gap-2">
@@ -88,6 +89,6 @@ export default async function PublicProfilePage({
           />
         ))}
       </section>
-    </main>
+    </PageMain>
   );
 }

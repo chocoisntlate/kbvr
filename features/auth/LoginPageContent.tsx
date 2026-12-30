@@ -7,7 +7,7 @@ import { Button } from "@/features/ui/Button";
 export function LoginPageContent() {
   return (
     <div className="flex flex-col gap-4">
-      <Button size="md" className="w-full" onClick={() => signInWithGoogle()}>
+      <Button className="w-full" onClick={() => signInWithGoogle()}>
         Sign in with Google
       </Button>
 

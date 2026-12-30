@@ -5,6 +5,7 @@ import { SignInPrompt } from "@/features/auth/SignInPrompt";
 import { DisplayNameForm } from "@/features/account/DisplayNameForm";
 import { ExportDataButton } from "@/features/account/ExportDataButton";
 import { DeleteAccountDialog } from "@/features/account/DeleteAccountDialog";
+import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+    <PageMain className="gap-6 *:max-w-xl">
       <h1 className="text-lg font-semibold">Account</h1>
       <Suspense
         fallback={
@@ -25,7 +26,7 @@ export default function AccountPage() {
       >
         <AccountContent />
       </Suspense>
-    </main>
+    </PageMain>
   );
 }
 

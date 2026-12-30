@@ -171,7 +171,6 @@ export default function ButtonsBar() {
     >
       <div className="inline-flex flex-wrap items-center gap-2">
         <Button
-          size="md"
           className="relative"
           onClick={() => setInspectMode((prev) => !prev)}
           aria-pressed={isInspectMode}
@@ -180,7 +179,6 @@ export default function ButtonsBar() {
           <HoverTooltip>Press I to toggle</HoverTooltip>
         </Button>
         <Button
-          size="md"
           className="relative"
           onClick={() => setJsonEditorVisible((prev) => !prev)}
           aria-pressed={isJsonEditorVisible}
@@ -189,7 +187,6 @@ export default function ButtonsBar() {
           <HoverTooltip>Press J to toggle</HoverTooltip>
         </Button>
         <Button
-          size="md"
           className="relative"
           onClick={() => setSearchVisible((prev) => !prev)}
           aria-pressed={isSearchVisible}
@@ -197,18 +194,13 @@ export default function ButtonsBar() {
           {isSearchVisible ? "Hide Search" : "Show Search"}
           <HoverTooltip>Press / to toggle</HoverTooltip>
         </Button>
-        <Button
-          size="md"
-          className="relative"
-          onClick={() => setPressedKeys(new Set())}
-        >
+        <Button className="relative" onClick={() => setPressedKeys(new Set())}>
           Reset Pressed Keys
           <HoverTooltip>Press Escape to reset</HoverTooltip>
         </Button>
         <div className="relative">
           <Button
             ref={modeTriggerRef}
-            size="md"
             className="relative"
             onClick={() =>
               setIsModeMenuOpen((prev) => {

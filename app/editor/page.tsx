@@ -4,7 +4,7 @@ import ButtonsBar from "@/features/display/ButtonsBar";
 import { KeyboardPanel } from "@/features/display/InfoDisplay";
 import SpecEditor from "@/features/display/SpecEditor";
 import { Keyboard } from "@/features/keyboard/Keyboard";
-import { KeyboardContextProvider } from "@/features/keyboard/KeyboardContext";
+import { EditorSession } from "@/features/keyboard/EditorSession";
 import SearchBar from "@/features/search/SearchBar";
 import { getDiagramById, getDefaultLayout } from "@/features/posts/queries";
 import { PostMeta } from "@/features/posts/types";
@@ -43,7 +43,7 @@ export default function EditorPage({
   searchParams: Promise<{ diagram?: string; new?: string }>;
 }) {
   return (
-    <main className="px-4 lg:px-8 xl:px-12 2xl:px-16 py-2 flex flex-col items-center gap-4 my-4">
+    <main className="px-4 lg:px-8 xl:px-12 2xl:px-16 py-2 flex flex-col items-center gap-4 min-h-full rounded bg-panel">
       <Suspense
         fallback={
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
@@ -105,7 +105,8 @@ async function EditorContent({
   }
 
   return (
-    <KeyboardContextProvider
+    <EditorSession
+      source={isNew ? "new" : (diagramId ?? "intro")}
       initialDiagram={initialDiagram}
       initialDiagramMeta={initialDiagramMeta}
       initialLayout={initialLayout}
@@ -122,6 +123,6 @@ async function EditorContent({
         </div>
         <SpecEditor />
       </div>
-    </KeyboardContextProvider>
+    </EditorSession>
   );
 }

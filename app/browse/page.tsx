@@ -8,6 +8,7 @@ import {
 import { BrowseSearchInput } from "@/features/browse/BrowseSearchInput";
 import { RefreshButton } from "@/features/ui/RefreshButton";
 import { BrowseResultsList } from "@/features/browse/BrowseResultsList";
+import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export default async function BrowsePage({
     `/browse?type=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    <PageMain className="gap-4">
       <h1 className="text-lg font-semibold">Browse</h1>
 
       <div className="flex items-center gap-2 text-xs">
@@ -69,7 +70,7 @@ export default async function BrowsePage({
       >
         <BrowseResults activeType={activeType} q={q} />
       </Suspense>
-    </main>
+    </PageMain>
   );
 }
 

@@ -12,5 +12,9 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default function Page() {
-  return <LandingPage />;
+  return (
+    <main className="min-h-full overflow-hidden rounded bg-panel">
+      <LandingPage />
+    </main>
+  );
 }

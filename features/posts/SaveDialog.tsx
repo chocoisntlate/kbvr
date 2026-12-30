@@ -73,12 +73,8 @@ export function ForkChoiceDialog({
         changes, or save a duplicate to make your own independent copy.
       </p>
       <div className="flex flex-col gap-2">
-        <Button size="md" onClick={onChooseOriginal}>
-          Save the original
-        </Button>
-        <Button size="md" onClick={onChooseDuplicate}>
-          Save as duplicate
-        </Button>
+        <Button onClick={onChooseOriginal}>Save the original</Button>
+        <Button onClick={onChooseDuplicate}>Save as duplicate</Button>
         <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>

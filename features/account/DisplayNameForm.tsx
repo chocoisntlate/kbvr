@@ -44,11 +44,7 @@ export function DisplayNameForm({ initialName }: { initialName: string }) {
           maxLength={30}
           className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
         />
-        <Button
-          type="submit"
-          size="md"
-          disabled={busy || name.trim().length === 0}
-        >
+        <Button type="submit" disabled={busy || name.trim().length === 0}>
           {busy ? "Saving…" : "Save"}
         </Button>
       </div>

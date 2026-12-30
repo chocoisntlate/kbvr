@@ -2,19 +2,73 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --default-transition-duration: 100ms;
-  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+/* Each color swaps under .dark, so components need no dark: variants. */
+:root {
+  --page: #dcdfde;
+  --panel: #ffffff;
+  --ink: #151a19;
+  --mute: #56605d;
+  --soft: #eceeed;
+  --soft-hover: #dde1df;
+  --bound: #c3e4de;
+  --bound-hover: #a9d7cf;
+  --bound-ink: #0c302c;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --selected: #151a19;
+  --selected-ink: #ffffff;
+  --current: #dff0ed;
+  --danger: #b42318;
+  color-scheme: light;
 }
 
-:root {
-  font-size: 103%;
+.dark {
+  --page: #0c0f0e;
+  --panel: #191d1c;
+  --ink: #e9eeec;
+  --mute: #9aa5a2;
+  --soft: #262c2a;
+  --soft-hover: #343c39;
+  --bound: #1d4f49;
+  --bound-hover: #28675f;
+  --bound-ink: #e0f6f2;
+  --accent: #2dd4bf;
+  --accent-ink: #04211d;
+  --selected: #ffffff;
+  --selected-ink: #111111;
+  --current: #1d4f49;
+  --danger: #ff9b8f;
+  color-scheme: dark;
 }
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-roboto-slab), serif;
+
+@theme inline {
+  --default-transition-duration: 100ms;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-soft: var(--soft);
+  --color-soft-hover: var(--soft-hover);
+  --color-bound: var(--bound);
+  --color-bound-hover: var(--bound-hover);
+  --color-bound-ink: var(--bound-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-selected: var(--selected);
+  --color-selected-ink: var(--selected-ink);
+  --color-current-item: var(--current);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }

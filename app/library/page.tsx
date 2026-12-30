@@ -3,6 +3,7 @@ import { getServerAuthContext } from "@/utils/supabase/server";
 import { getLibraryDataAction } from "@/features/posts/readActions";
 import { SignInPrompt } from "@/features/auth/SignInPrompt";
 import { LibraryList } from "@/features/library/LibraryList";
+import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function LibraryPage() {
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
+    <PageMain>
       <h1 className="text-lg font-semibold">My Library</h1>
       <Suspense
         fallback={
@@ -23,7 +24,7 @@ export default function LibraryPage() {
       >
         <LibraryServerContent />
       </Suspense>
-    </main>
+    </PageMain>
   );
 }
 

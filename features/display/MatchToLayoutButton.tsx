@@ -7,7 +7,7 @@ export function MatchToLayoutButton() {
   const { isMatched, match } = useLayoutPairing();
 
   return (
-    <Button size="md" onClick={match} disabled={isMatched}>
+    <Button onClick={match} disabled={isMatched}>
       Match to Layout
     </Button>
   );

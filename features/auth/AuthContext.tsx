@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { forgetAllDiagrams } from "@/features/recent/recentDiagrams";
 import { createClient } from "@/utils/supabase/client";
 import { isSupabaseConfigured } from "@/utils/supabase/config";
 
@@ -49,7 +50,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const supabase = createClient();
       const {
         data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, session) => {
+      } = supabase.auth.onAuthStateChange((event, session) => {
+        // Private diagram names must not stay behind on a shared computer.
+        if (event === "SIGNED_OUT") forgetAllDiagrams();
         setUser(session?.user ?? null);
         if (session?.user) {
           fetchDisplayName(session.user.id).then((name) => {

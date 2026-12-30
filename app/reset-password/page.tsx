@@ -1,4 +1,5 @@
 import { ResetPasswordForm } from "@/features/auth/ResetPasswordForm";
+import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="mx-auto flex max-w-sm flex-col gap-6 p-4">
+    <PageMain className="gap-6 *:max-w-sm">
       <h1 className="text-lg font-semibold">Reset your password</h1>
       <ResetPasswordForm />
-    </main>
+    </PageMain>
   );
 }
