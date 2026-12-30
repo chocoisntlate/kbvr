@@ -12,13 +12,14 @@ import { isTypingTarget } from "../ui/isTypingTarget";
 import { DiagramLayoutPairing } from "./DiagramLayoutPairing";
 import { ExportMenuButton } from "./ExportMenuButton";
 import { ImportMenuButton } from "./ImportMenuButton";
-import { MatchToLayoutButton } from "./MatchToLayoutButton";
 import { SaveMenuButton } from "./SaveMenuButton";
+import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
 export function EditorHeader() {
   const { keyDiagram, keyLayout } = useKeyboardContent();
   const { isJsonEditorVisible, setJsonEditorVisible } = useKeyboardUI();
   const { setPressedKeys } = usePressedKeys();
+  const { askFirst, dialog } = useUnsavedChangesGuard();
   const [isExpanded, setIsExpanded] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
 
@@ -72,10 +73,9 @@ export function EditorHeader() {
           <Button onClick={() => setPressedKeys(new Set())}>
             Reset keys<KeyHint>Esc</KeyHint>
           </Button>
-          <ImportMenuButton onImportError={setFileError} />
+          <ImportMenuButton askFirst={askFirst} onImportError={setFileError} />
           <ExportMenuButton />
-          <MatchToLayoutButton />
-          <SaveMenuButton onSaveError={setFileError} />
+          <SaveMenuButton askFirst={askFirst} onSaveError={setFileError} />
         </div>
       </div>
 
@@ -92,6 +92,7 @@ export function EditorHeader() {
         </div>
       )}
       <DiagramLayoutPairing />
+      {dialog}
     </header>
   );
 }

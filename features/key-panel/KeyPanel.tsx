@@ -18,12 +18,13 @@ import type { Shortcut } from "../spec/diagramSchema";
 import { Button } from "../ui/Button";
 import { CollapseButton } from "../ui/CollapseButton";
 import { isTypingTarget } from "../ui/isTypingTarget";
+import { sidePanelClasses } from "../ui/sidePanelClasses";
 import { KeybindForm } from "./KeybindForm";
 
 /** Shows and edits the keybinds of the key that was clicked last. */
 export function KeyPanel() {
   const { keyDiagram, setKeyDiagram, keyLayout } = useKeyboardContent();
-  const { activeMode, setActiveMode } = useKeyboardUI();
+  const { activeMode, setActiveMode, isJsonEditorVisible } = useKeyboardUI();
   const { pressedKeys, setPressedKeys } = usePressedKeys();
   const [isCollapsed, setIsCollapsed] = useState(false);
   // Which keybind to open when several use the held keys, one per mode.
@@ -82,12 +83,11 @@ export function KeyPanel() {
       shortcuts: shortcuts.toSpliced(index, 1),
     }));
 
-  const position =
-    "hidden rounded bg-panel lg:sticky lg:top-2 lg:flex lg:h-[calc(100dvh-1rem)] lg:shrink-0 lg:flex-col";
+  if (isJsonEditorVisible) return null; // the JSON editor takes its place
 
   if (isCollapsed) {
     return (
-      <aside aria-label="Selected key" className={`${position} p-1`}>
+      <aside aria-label="Selected key" className={`${sidePanelClasses} p-1`}>
         <CollapseButton
           label="Show key panel"
           direction="left"
@@ -101,7 +101,7 @@ export function KeyPanel() {
   return (
     <aside
       aria-label="Selected key"
-      className={`${position} w-67 overflow-y-auto px-3.5 py-3`}
+      className={`${sidePanelClasses} w-67 overflow-y-auto px-3.5 py-3`}
       onKeyDown={(e) => {
         // The first Escape only leaves the field; the next resets the keys.
         if (e.key !== "Escape" || !isTypingTarget(document.activeElement)) {

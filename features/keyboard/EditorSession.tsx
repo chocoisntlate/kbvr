@@ -58,14 +58,14 @@ function OpenDiagramTracker({
   url: string;
   adoptSource: (source: string) => void;
 }) {
-  const { keyDiagram, currentDiagramMeta: meta } = useKeyboardContent();
+  const { savedDiagram, currentDiagramMeta: meta } = useKeyboardContent();
 
   const track = useEffectEvent(() => {
     if (meta) {
       rememberDiagram({
         id: meta.id,
-        name: keyDiagram.name,
-        shortcutCount: keyDiagram.shortcuts.length,
+        name: savedDiagram.name,
+        shortcutCount: savedDiagram.shortcuts.length,
       });
     }
     // An import has no post, so it must not keep the previous diagram's URL.
@@ -73,7 +73,7 @@ function OpenDiagramTracker({
     if (next !== url) adoptSource(next);
   });
 
-  useEffect(() => track(), [meta]);
+  useEffect(() => track(), [meta, savedDiagram]);
 
   return null;
 }

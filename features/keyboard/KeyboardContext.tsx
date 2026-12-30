@@ -16,8 +16,13 @@ import { PostMeta } from "@/features/posts/types";
 type KeyboardContentType = {
   keyDiagram: Diagram;
   setKeyDiagram: React.Dispatch<React.SetStateAction<Diagram>>;
+  /** The diagram as it was last opened, imported or saved. */
+  savedDiagram: Diagram;
+  setSavedDiagram: React.Dispatch<React.SetStateAction<Diagram>>;
   keyLayout: Layout;
   setKeyLayout: React.Dispatch<React.SetStateAction<Layout>>;
+  savedLayout: Layout;
+  setSavedLayout: React.Dispatch<React.SetStateAction<Layout>>;
   currentDiagramMeta: PostMeta | null;
   setCurrentDiagramMeta: React.Dispatch<React.SetStateAction<PostMeta | null>>;
   currentLayoutMeta: PostMeta | null;
@@ -110,6 +115,8 @@ export function KeyboardContextProvider({
   const [keyLayout, setKeyLayout] = useState<Layout>(
     initialLayout ?? QWERTY_US_80,
   );
+  const [savedDiagram, setSavedDiagram] = useState(keyDiagram);
+  const [savedLayout, setSavedLayout] = useState(keyLayout);
   const [currentDiagramMeta, setCurrentDiagramMeta] = useState<PostMeta | null>(
     initialDiagramMeta ?? null,
   );
@@ -128,8 +135,12 @@ export function KeyboardContextProvider({
       value={{
         keyDiagram,
         setKeyDiagram,
+        savedDiagram,
+        setSavedDiagram,
         keyLayout,
         setKeyLayout,
+        savedLayout,
+        setSavedLayout,
         currentDiagramMeta,
         setCurrentDiagramMeta,
         currentLayoutMeta,

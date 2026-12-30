@@ -1,33 +1,47 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Button } from "@/features/ui/Button";
-import { Dropdown } from "@/features/ui/Dropdown";
+import { useRouter } from "next/navigation";
 import { useSavePost } from "@/features/posts/useSavePost";
+import { MenuButton } from "@/features/ui/MenuButton";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
+import type { AskFirst } from "./useUnsavedChangesGuard";
 
 export function SaveMenuButton({
+  askFirst,
   onSaveError,
 }: {
+  askFirst: AskFirst;
   onSaveError: (message: string | null) => void;
 }) {
+  const router = useRouter();
   const {
     keyDiagram,
+    setSavedDiagram,
     currentDiagramMeta,
     setCurrentDiagramMeta,
     keyLayout,
+    setSavedLayout,
     currentLayoutMeta,
     setCurrentLayoutMeta,
   } = useKeyboardContent();
 
+  const callbacks = {
+    onError: onSaveError,
+    onSignInNeeded: () =>
+      askFirst(() => router.push("/login"), {
+        message:
+          "You need to sign in to save, and leaving this page loses your changes. To keep them, cancel and export them first.",
+      }),
+  };
   const diagramSave = useSavePost(
     {
       kind: "diagram",
       data: keyDiagram,
       meta: currentDiagramMeta,
       onMetaChange: setCurrentDiagramMeta,
+      onSaved: () => setSavedDiagram(keyDiagram),
     },
-    onSaveError,
+    callbacks,
   );
   const layoutSave = useSavePost(
     {
@@ -35,70 +49,31 @@ export function SaveMenuButton({
       data: keyLayout,
       meta: currentLayoutMeta,
       onMetaChange: setCurrentLayoutMeta,
+      onSaved: () => setSavedLayout(keyLayout),
     },
-    onSaveError,
+    callbacks,
   );
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const diagramLabel =
-    diagramSave.status === "error"
-      ? "Diagram Save Failed"
-      : diagramSave.label === "Save Copy"
-        ? "Save Diagram Copy"
-        : diagramSave.label === "Saving…"
-          ? "Saving Diagram…"
-          : "Save Diagram";
-  const layoutLabel =
-    layoutSave.status === "error"
-      ? "Layout Save Failed"
-      : layoutSave.label === "Save Copy"
-        ? "Save Layout Copy"
-        : layoutSave.label === "Saving…"
-          ? "Saving Layout…"
-          : "Save Layout";
-
-  const items = [
-    { label: diagramLabel, value: "diagram" as const },
-    { label: layoutLabel, value: "layout" as const },
-  ];
-
-  const handleSelect = (value: "diagram" | "layout" | null) => {
-    if (value === "diagram") {
-      if (!diagramSave.isDisabled) diagramSave.handleClick();
-    } else if (value === "layout" && !layoutSave.isDisabled) {
-      layoutSave.handleClick();
-    }
-  };
-
   return (
-    <div className="relative">
-      <Button
-        ref={triggerRef}
+    <>
+      <MenuButton
+        label={diagramSave.isSaving || layoutSave.isSaving ? "Saving…" : "Save"}
         tone="primary"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-      >
-        Save
-        <span className="ml-1 opacity-60">▾</span>
-      </Button>
-
-      <Dropdown<"diagram" | "layout" | null>
-        items={items}
-        value={null}
-        onChange={handleSelect}
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        highlightedIndex={highlightedIndex}
-        onHighlightChange={setHighlightedIndex}
-        triggerRef={triggerRef}
+        items={[
+          {
+            label: diagramSave.isCopy ? "Copy of diagram" : "Diagram",
+            onSelect: diagramSave.handleClick,
+            disabled: diagramSave.isSaving,
+          },
+          {
+            label: layoutSave.isCopy ? "Copy of layout" : "Layout",
+            onSelect: layoutSave.handleClick,
+            disabled: layoutSave.isSaving,
+          },
+        ]}
       />
-
       {diagramSave.dialog}
       {layoutSave.dialog}
-    </div>
+    </>
   );
 }

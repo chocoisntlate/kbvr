@@ -58,7 +58,8 @@ export function useJsonDraft<T>(
 
   const onBlur = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    commit(text, true);
+    // Untouched text must not count as an edit just because it lost focus.
+    if (text !== canonical) commit(text, true);
   };
 
   return { text, onChange, onBlur, error };

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { EditorHeader } from "@/features/display/EditorHeader";
-import SpecEditor from "@/features/display/SpecEditor";
+import { JsonPanel } from "@/features/display/JsonPanel";
 import { Keyboard } from "@/features/keyboard/Keyboard";
 import { ModeTabs } from "@/features/keyboard/ModeTabs";
 import { EditorSession } from "@/features/keyboard/EditorSession";
@@ -123,9 +123,9 @@ async function EditorContent({
           <Keyboard />
         </section>
         <ShortcutList />
-        <SpecEditor />
       </div>
       <KeyPanel />
+      <JsonPanel />
     </EditorSession>
   );
 }
