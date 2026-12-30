@@ -1,138 +1,106 @@
 import { describe, expect, it } from "vitest";
 
-import { makeEditable, makeLayout } from "@/test/builders";
+import {
+  makeEditable,
+  makeKey,
+  makeLayout,
+  makeShortcut,
+} from "@/test/builders";
+import type { Shortcut } from "../spec/diagramSchema";
 
 import {
   EditableShortcut,
-  getValidKeyIds,
-  normalizeShortcut,
+  FieldErrors,
+  getKeyLabels,
+  toEditable,
   validateShortcut,
 } from "./shortcut";
 
-const validKeyIds = getValidKeyIds(makeLayout());
+const labels = getKeyLabels(
+  makeLayout([
+    [
+      makeKey({ id: "ctrl-left", label: "Ctrl" }),
+      makeKey({ id: "shift-left", label: "Shift" }),
+      makeKey({ id: "shift-right", label: "Shift" }),
+      makeKey({ id: "num", label: "Num Lock" }),
+      makeKey({ id: "plus", label: "+" }),
+      makeKey({ id: "t", label: "T" }),
+    ],
+  ]),
+);
 
-function validate(draft: EditableShortcut[], index = draft.length - 1) {
-  return validateShortcut(draft[index], {
-    index,
-    draft,
-    validKeyIds,
-    modes: ["normal", "insert"],
-  });
+function validate(
+  overrides: Partial<EditableShortcut>,
+  others: Shortcut[] = [],
+) {
+  const result = validateShortcut(
+    makeEditable({ keys: "T", ...overrides }),
+    labels,
+    others,
+  );
+  const errors: FieldErrors = result.success ? {} : result.errors;
+  return { data: result.success ? result.data : undefined, errors };
 }
 
-describe("validateShortcut", () => {
-  it("accepts known keys", () => {
-    const result = validate([
-      makeEditable({ modifierKeys: "ctrl-left", triggerKey: "t" }),
+describe("keys", () => {
+  it.each([
+    ["Ctrl + T", ["ctrl-left", "t"]],
+    ["ctrl t", ["ctrl-left", "t"]],
+    ["Ctrl+T", ["ctrl-left", "t"]],
+    ["shift-right + t", ["shift-right", "t"]],
+    ["Ctrl + Num Lock", ["ctrl-left", "num"]],
+    ["Ctrl + +", ["ctrl-left", "plus"]],
+  ])("reads %s", (keys, expected) => {
+    expect(validate({ keys }).data?.keys).toEqual(expected);
+  });
+
+  it.each([
+    "",
+    "Hyper + T",
+    "T + T",
+    "Ctrl + Shift + shift-right + num + + + T",
+  ])("rejects %j", (keys) => {
+    expect(validate({ keys }).errors.keys).toBeDefined();
+  });
+
+  it("reads back what it writes, also for keys that share a label", () => {
+    const keys = ["ctrl-left", "shift-right", "num", "plus"];
+    const editable = toEditable(makeShortcut({ keys }), labels);
+    expect(editable.keys).toBe("Ctrl + shift-right + Num Lock + +");
+    expect(validate(editable).data?.keys).toEqual(keys);
+  });
+});
+
+describe("duplicates", () => {
+  const other = makeShortcut({
+    keys: ["ctrl-left", "shift-left", "t"],
+    mode: "normal",
+  });
+
+  it("rejects the same keys in another order", () => {
+    const { errors } = validate({ keys: "Shift + Ctrl + T", mode: "normal" }, [
+      other,
     ]);
-    expect(result.success).toBe(true);
-    if (result.success) expect(result.data.keys).toEqual(["ctrl-left", "t"]);
+    expect(errors.keys).toBeDefined();
   });
 
-  it("rejects unknown trigger", () => {
-    const result = validate([makeEditable({ triggerKey: "zz" })]);
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.errors.triggerKey).toBeDefined();
+  it("allows the same keys in another mode", () => {
+    expect(validate({ keys: "Shift + Ctrl + T" }, [other]).data).toBeDefined();
   });
+});
 
-  it("rejects unknown modifier", () => {
-    const result = validate([
-      makeEditable({ modifierKeys: "hyper", triggerKey: "t" }),
-    ]);
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.errors.modifierKeys).toBeDefined();
-  });
+it("rejects an empty description", () => {
+  expect(
+    validate({ description: "\n  \n\n" }).errors.description,
+  ).toBeDefined();
+});
 
-  it("detects reordered duplicate", () => {
-    const result = validate([
-      makeEditable({ modifierKeys: "ctrl-left shift-left", triggerKey: "t" }),
-      makeEditable({ modifierKeys: "shift-left ctrl-left", triggerKey: "t" }),
-    ]);
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.errors.triggerKey).toContain("entry #1");
-  });
-
-  it("ignores itself", () => {
-    expect(validate([makeEditable()]).success).toBe(true);
-  });
-
-  it("allows same keys in other mode", () => {
-    const result = validate([
-      makeEditable({
-        modifierKeys: "ctrl-left",
-        triggerKey: "t",
-        mode: "normal",
-      }),
-      makeEditable({
-        modifierKeys: "ctrl-left",
-        triggerKey: "t",
-        mode: "insert",
-      }),
-    ]);
-    expect(result.success).toBe(true);
-  });
-
-  it("rejects a mode the diagram does not declare", () => {
-    const draft = [makeEditable({ mode: "visual" })];
-    for (const modes of [["normal"], [], undefined]) {
-      const result = validateShortcut(draft[0], {
-        index: 0,
-        draft,
-        validKeyIds,
-        modes,
-      });
-      expect(result.success).toBe(false);
-      if (!result.success) expect(result.errors.mode).toBeDefined();
-    }
-  });
-
-  it("rejects empty description", () => {
-    const result = validate([makeEditable({ description: "\n  \n\n" })]);
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.errors.description).toBeDefined();
-  });
-
-  it("splits tags", () => {
-    expect(
-      normalizeShortcut(makeEditable({ tags: "tab,, google chrome " })).tags,
-    ).toEqual(["tab", "google chrome"]);
-  });
-
-  it("empty tags become undefined", () => {
-    expect(normalizeShortcut(makeEditable({ tags: "" })).tags).toBeUndefined();
-  });
-
-  // More than four modifiers must be an error, not silently truncated.
-  it("rejects too many modifiers", () => {
-    const result = validate([
-      makeEditable({
-        modifierKeys: "ctrl-left shift-left alt-left meta-left ctrl-right",
-        triggerKey: "t",
-      }),
-    ]);
-    expect(result.success).toBe(false);
-  });
-
-  // A cleared mode ("") means "no mode".
-  it("treats cleared mode as no mode", () => {
-    const result = validate([
-      makeEditable({
-        modifierKeys: "ctrl-left",
-        triggerKey: "t",
-        mode: undefined,
-      }),
-      makeEditable({ modifierKeys: "ctrl-left", triggerKey: "t", mode: "" }),
-    ]);
-    expect(result.success).toBe(false);
-    if (!result.success)
-      expect(result.errors.triggerKey).toContain("Duplicate");
-  });
-
-  it("reports empty keys on the trigger field", () => {
-    const result = validate([
-      makeEditable({ modifierKeys: "", triggerKey: "" }),
-    ]);
-    expect(result.success).toBe(false);
-    if (!result.success) expect(result.errors.triggerKey).toBeDefined();
-  });
+it("splits tags and drops empty fields", () => {
+  expect(validate({ tags: "tab,, google chrome " }).data?.tags).toEqual([
+    "tab",
+    "google chrome",
+  ]);
+  const { data } = validate({ tags: "", mode: "" });
+  expect(data?.tags).toBeUndefined();
+  expect(data?.mode).toBeUndefined();
 });

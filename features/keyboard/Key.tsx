@@ -10,30 +10,24 @@ type KeyProps = {
   widthScale: number;
   /** The shortcuts this key completes with the keys that are held. */
   shortcuts: Shortcut[];
-  /** Every shortcut on this key; only shown while inspecting. */
-  candidateCount: number;
   showModes: boolean;
   onPress: () => void;
   isPressed: boolean;
-  isInspectMode: boolean;
+  /** The held key that was pressed last, which the key panel shows. */
+  isSelected: boolean;
 };
 
 export function Key({
   label,
   widthScale,
   shortcuts,
-  candidateCount,
   showModes,
   onPress,
   isPressed,
-  isInspectMode,
+  isSelected,
 }: KeyProps) {
   const isHandledByMouse = useRef(false);
-  const actions = isInspectMode
-    ? []
-    : shortcuts.flatMap(({ description }) => description);
-  const count = isInspectMode ? candidateCount : actions.length;
-  const isBound = count > 0;
+  const actions = shortcuts.flatMap(({ description }) => description);
 
   return (
     <button
@@ -51,11 +45,13 @@ export function Key({
       }}
       aria-pressed={isPressed}
       className={`relative h-(--unit) flex-none overflow-hidden rounded text-left select-none focus-visible:-outline-offset-3 focus-visible:outline-current ${
-        isPressed
-          ? "bg-accent text-accent-ink"
-          : isBound
-            ? "bg-bound text-bound-ink hover:bg-bound-hover"
-            : "bg-soft text-mute hover:bg-soft-hover"
+        isSelected
+          ? "bg-selected text-selected-ink"
+          : isPressed
+            ? "bg-accent text-accent-ink"
+            : actions.length > 0
+              ? "bg-bound text-bound-ink hover:bg-bound-hover"
+              : "bg-soft text-mute hover:bg-soft-hover"
       }`}
       style={{ width: keyWidth(widthScale) }}
     >
@@ -63,15 +59,17 @@ export function Key({
         {label}
       </span>
 
-      {(isInspectMode ? isBound : count > 1) && (
+      {actions.length > 1 && (
         <span
           className={`absolute top-1 right-1 min-w-3.5 rounded-[3px] px-0.5 text-center text-[10px] leading-3.5 font-semibold ${
-            isPressed
-              ? "bg-accent-ink text-accent"
-              : "bg-accent text-accent-ink"
+            isSelected
+              ? "bg-selected-ink text-selected"
+              : isPressed
+                ? "bg-accent-ink text-accent"
+                : "bg-accent text-accent-ink"
           }`}
         >
-          {count}
+          {actions.length}
         </span>
       )}
 

@@ -8,7 +8,6 @@ import {
   useKeyboardUI,
   usePressedKeys,
 } from "./KeyboardContext";
-import InspectModal from "../inspect/InspectKey";
 import { getMatchingShortcuts } from "./matchShortcuts";
 import { getDisplayKey } from "../diagram/shortcut";
 
@@ -19,9 +18,10 @@ const UNIT =
 
 export function Keyboard() {
   const { keyDiagram, keyLayout } = useKeyboardContent();
-  const { isInspectMode, activeMode, editingKey, setEditingKey } =
-    useKeyboardUI();
-  const { pressedKeys, setPressedKeys } = usePressedKeys();
+  const { activeMode } = useKeyboardUI();
+  const { pressedKeys, setPressedKeys, previewKeys } = usePressedKeys();
+  const shownKeys = previewKeys ?? pressedKeys;
+  const selectedKey = [...shownKeys].at(-1);
 
   const columns = useMemo(
     () =>
@@ -53,60 +53,45 @@ export function Keyboard() {
     });
 
   return (
-    <>
-      <div className="@container overflow-x-auto">
-        <div
-          className="mx-auto flex w-fit flex-col gap-(--gap)"
-          style={
-            {
-              "--columns": columns,
-              "--gap": "3px",
-              "--unit": UNIT,
-            } as CSSProperties
-          }
-        >
-          {keyLayout.rows.map((row, rowIndex) => (
-            <div key={rowIndex} className="flex gap-(--gap)">
-              {row.map(({ id, label, widthScale = 1 }, keyIndex) =>
-                id === null ? (
-                  <div
-                    key={`gap-${keyIndex}`}
-                    className="flex-none"
-                    style={{ width: keyWidth(widthScale) }}
-                  />
-                ) : (
-                  <Key
-                    key={id}
-                    label={label}
-                    widthScale={widthScale}
-                    shortcuts={getMatchingShortcuts(
-                      shortcutsByKey.get(id) ?? [],
-                      pressedKeys,
-                    )}
-                    candidateCount={shortcutsByKey.get(id)?.length ?? 0}
-                    showModes={showModes}
-                    isPressed={pressedKeys.has(id)}
-                    isInspectMode={isInspectMode}
-                    onPress={() =>
-                      isInspectMode ? setEditingKey(id) : toggleKey(id)
-                    }
-                  />
-                ),
-              )}
-            </div>
-          ))}
-        </div>
+    <div className="@container overflow-x-auto">
+      <div
+        className="mx-auto flex w-fit flex-col gap-(--gap)"
+        style={
+          {
+            "--columns": columns,
+            "--gap": "3px",
+            "--unit": UNIT,
+          } as CSSProperties
+        }
+      >
+        {keyLayout.rows.map((row, rowIndex) => (
+          <div key={rowIndex} className="flex gap-(--gap)">
+            {row.map(({ id, label, widthScale = 1 }, keyIndex) =>
+              id === null ? (
+                <div
+                  key={`gap-${keyIndex}`}
+                  className="flex-none"
+                  style={{ width: keyWidth(widthScale) }}
+                />
+              ) : (
+                <Key
+                  key={id}
+                  label={label}
+                  widthScale={widthScale}
+                  shortcuts={getMatchingShortcuts(
+                    shortcutsByKey.get(id) ?? [],
+                    shownKeys,
+                  )}
+                  showModes={showModes}
+                  isPressed={shownKeys.has(id)}
+                  isSelected={id === selectedKey}
+                  onPress={() => toggleKey(id)}
+                />
+              ),
+            )}
+          </div>
+        ))}
       </div>
-
-      {editingKey && (
-        <InspectModal
-          key={`${editingKey}:${activeMode ?? ""}`}
-          keyId={editingKey}
-          shortcuts={shortcutsByKey.get(editingKey) ?? []}
-          activeMode={activeMode}
-          onClose={() => setEditingKey(null)}
-        />
-      )}
-    </>
+    </div>
   );
 }

@@ -43,14 +43,10 @@ export const useKeyboardContent = () => {
 // ------------------------------------------------------------------
 
 type KeyboardUIType = {
-  isInspectMode: boolean;
-  setInspectMode: React.Dispatch<React.SetStateAction<boolean>>;
   isJsonEditorVisible: boolean;
   setJsonEditorVisible: React.Dispatch<React.SetStateAction<boolean>>;
   activeMode: string | null;
   setActiveMode: React.Dispatch<React.SetStateAction<string | null>>;
-  editingKey: string | null;
-  setEditingKey: React.Dispatch<React.SetStateAction<string | null>>;
 };
 
 const KeyboardUIContext = createContext<KeyboardUIType | undefined>(undefined);
@@ -70,8 +66,12 @@ export const useKeyboardUI = () => {
 // ------------------------------------------------------------------
 
 type PressedKeysType = {
+  /** In the order they were pressed; the last one is the selected key. */
   pressedKeys: Set<string>;
   setPressedKeys: React.Dispatch<React.SetStateAction<Set<string>>>;
+  /** Keys to show as held instead, while pointing at a shortcut in the list. */
+  previewKeys: Set<string> | null;
+  setPreviewKeys: React.Dispatch<React.SetStateAction<Set<string> | null>>;
 };
 
 const PressedKeysContext = createContext<PressedKeysType | undefined>(
@@ -117,19 +117,11 @@ export function KeyboardContextProvider({
     initialLayoutMeta ?? null,
   );
 
-  const [isInspectMode, setInspectMode] = useState<boolean>(false);
   const [isJsonEditorVisible, setJsonEditorVisible] = useState<boolean>(false);
   const [activeMode, setActiveMode] = useState<string | null>(null);
-  const [editingKey, setEditingKey] = useState<string | null>(null);
 
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(() => new Set());
-
-  const [prevInspectMode, setPrevInspectMode] = useState(isInspectMode);
-  if (isInspectMode !== prevInspectMode) {
-    setPrevInspectMode(isInspectMode);
-    setPressedKeys(new Set());
-    setEditingKey(null);
-  }
+  const [previewKeys, setPreviewKeys] = useState<Set<string> | null>(null);
 
   return (
     <KeyboardContentContext.Provider
@@ -146,17 +138,15 @@ export function KeyboardContextProvider({
     >
       <KeyboardUIContext.Provider
         value={{
-          isInspectMode,
-          setInspectMode,
           isJsonEditorVisible,
           setJsonEditorVisible,
           activeMode,
           setActiveMode,
-          editingKey,
-          setEditingKey,
         }}
       >
-        <PressedKeysContext.Provider value={{ pressedKeys, setPressedKeys }}>
+        <PressedKeysContext.Provider
+          value={{ pressedKeys, setPressedKeys, previewKeys, setPreviewKeys }}
+        >
           {children}
         </PressedKeysContext.Provider>
       </KeyboardUIContext.Provider>

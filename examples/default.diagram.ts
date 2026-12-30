@@ -116,33 +116,18 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
       tags: ["google chrome"],
     },
     {
-      keys: ["i"],
-      description: ["Toggle Inspect mode"],
-      tags: ["kbvr"],
-    },
-    {
       keys: ["esc"],
-      description: ["Clear pressed keys, or close the mode menu"],
+      description: ["Reset the held keys"],
       tags: ["kbvr"],
     },
     {
       keys: ["s"],
-      description: ["Jump into the search bar"],
-      tags: ["kbvr"],
-    },
-    {
-      keys: ["slash"],
-      description: ["Toggle the search bar"],
-      tags: ["kbvr"],
-    },
-    {
-      keys: ["m"],
-      description: ["Open the mode menu"],
+      description: ["Jump to the shortcut search"],
       tags: ["kbvr"],
     },
     {
       keys: ["j"],
-      description: ["Toggle the JSON editor"],
+      description: ["Show or hide the JSON editor"],
       tags: ["kbvr"],
     },
     {
@@ -189,7 +174,7 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
     {
       keys: ["6"],
       description: [
-        "🗨️ To quickly explore a diagram, either use the 'Search' feature and hover over the results, or use the 'Inspect Keys' feature to inspect each individual key.",
+        "🗨️ To explore a diagram, point at the shortcuts in the list below the keyboard. Click any key to see and edit its keybinds in the panel on the right.",
       ],
       tags: ["tutorial"],
     },

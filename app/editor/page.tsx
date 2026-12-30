@@ -5,7 +5,8 @@ import SpecEditor from "@/features/display/SpecEditor";
 import { Keyboard } from "@/features/keyboard/Keyboard";
 import { ModeTabs } from "@/features/keyboard/ModeTabs";
 import { EditorSession } from "@/features/keyboard/EditorSession";
-import SearchBar from "@/features/search/SearchBar";
+import { ShortcutList } from "@/features/search/ShortcutList";
+import { KeyPanel } from "@/features/key-panel/KeyPanel";
 import { getDiagramById, getDefaultLayout } from "@/features/posts/queries";
 import { PostMeta } from "@/features/posts/types";
 import { Diagram } from "@/features/spec/diagramSchema";
@@ -43,10 +44,12 @@ export default function EditorPage({
   searchParams: Promise<{ diagram?: string; new?: string }>;
 }) {
   return (
-    <main className="flex min-h-full flex-col gap-2">
+    <main className="flex min-h-full gap-2">
       <Suspense
         fallback={
-          <p className="rounded bg-panel px-3.5 py-3 text-mute">Loading…</p>
+          <p className="flex-1 rounded bg-panel px-3.5 py-3 text-mute">
+            Loading…
+          </p>
         }
       >
         <EditorContent searchParams={searchParams} />
@@ -110,16 +113,19 @@ async function EditorContent({
       initialLayout={initialLayout}
       initialLayoutMeta={initialLayoutMeta}
     >
-      <EditorHeader />
-      <section
-        aria-label="Keyboard"
-        className="hidden rounded bg-panel p-3 lg:block"
-      >
-        <ModeTabs />
-        <Keyboard />
-      </section>
-      <SearchBar />
-      <SpecEditor />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <EditorHeader />
+        <section
+          aria-label="Keyboard"
+          className="hidden rounded bg-panel p-3 lg:block"
+        >
+          <ModeTabs />
+          <Keyboard />
+        </section>
+        <ShortcutList />
+        <SpecEditor />
+      </div>
+      <KeyPanel />
     </EditorSession>
   );
 }

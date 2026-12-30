@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Shortcut } from "../spec/diagramSchema";
 import { groupActionsByMode } from "./groupActions";
 
@@ -8,9 +9,12 @@ import { groupActionsByMode } from "./groupActions";
 export function ActionList({
   shortcuts,
   showModes,
+  highlight = "",
 }: {
   shortcuts: Shortcut[];
   showModes: boolean;
+  /** Text to mark in the actions. */
+  highlight?: string;
 }) {
   if (showModes) {
     return (
@@ -21,7 +25,7 @@ export function ActionList({
               {mode ?? "No mode"}
             </p>
             {actions.map((action, i) => (
-              <p key={i}>{action}</p>
+              <p key={i}>{mark(action, highlight)}</p>
             ))}
           </div>
         ))}
@@ -30,13 +34,31 @@ export function ActionList({
   }
 
   const actions = shortcuts.flatMap(({ description }) => description);
-  if (actions.length === 1) return <p>{actions[0]}</p>;
+  if (actions.length === 1) return <p>{mark(actions[0], highlight)}</p>;
 
   return (
     <ul className="list-disc pl-4">
       {actions.map((action, i) => (
-        <li key={i}>{action}</li>
+        <li key={i}>{mark(action, highlight)}</li>
       ))}
     </ul>
+  );
+}
+
+function mark(action: string, highlight: string): ReactNode {
+  const start = highlight
+    ? action.toLowerCase().indexOf(highlight.toLowerCase())
+    : -1;
+  if (start === -1) return action;
+
+  const end = start + highlight.length;
+  return (
+    <>
+      {action.slice(0, start)}
+      <mark className="bg-transparent font-semibold text-inherit underline">
+        {action.slice(start, end)}
+      </mark>
+      {action.slice(end)}
+    </>
   );
 }

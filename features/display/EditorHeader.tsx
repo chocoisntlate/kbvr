@@ -17,12 +17,7 @@ import { SaveMenuButton } from "./SaveMenuButton";
 
 export function EditorHeader() {
   const { keyDiagram, keyLayout } = useKeyboardContent();
-  const {
-    isInspectMode,
-    setInspectMode,
-    isJsonEditorVisible,
-    setJsonEditorVisible,
-  } = useKeyboardUI();
+  const { isJsonEditorVisible, setJsonEditorVisible } = useKeyboardUI();
   const { setPressedKeys } = usePressedKeys();
   const [isExpanded, setIsExpanded] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -33,8 +28,7 @@ export function EditorHeader() {
       if (isTypingTarget(document.activeElement)) return;
 
       const key = e.key.toLowerCase();
-      if (key === "i") setInspectMode((prev) => !prev);
-      else if (key === "j") setJsonEditorVisible((prev) => !prev);
+      if (key === "j") setJsonEditorVisible((prev) => !prev);
       else if (key === "escape") setPressedKeys(new Set());
       else return;
       e.preventDefault();
@@ -42,7 +36,7 @@ export function EditorHeader() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [setInspectMode, setJsonEditorVisible, setPressedKeys]);
+  }, [setJsonEditorVisible, setPressedKeys]);
 
   return (
     <header className="flex flex-col gap-2 rounded bg-panel px-3.5 py-3">
@@ -67,13 +61,6 @@ export function EditorHeader() {
         </div>
 
         <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
-          <Button
-            tone={isInspectMode ? "primary" : "neutral"}
-            aria-pressed={isInspectMode}
-            onClick={() => setInspectMode((prev) => !prev)}
-          >
-            Inspect<KeyHint>I</KeyHint>
-          </Button>
           <Button
             className="mr-2"
             tone={isJsonEditorVisible ? "primary" : "neutral"}
