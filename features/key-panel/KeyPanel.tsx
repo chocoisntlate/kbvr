@@ -164,24 +164,32 @@ export function KeyPanel() {
             />
           )}
 
-          {ownKeybinds
-            .filter(({ index }) => index !== open?.index)
-            .map(({ shortcut, index }) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => show(shortcut.keys, index)}
-                className="-mx-2 mt-2.5 rounded px-2 py-1.5 text-left wrap-anywhere hover:bg-soft"
-              >
-                <span className="font-semibold">
-                  {formatKeys(shortcut.keys, labels)}
-                </span>
-                <ActionList
-                  shortcuts={[shortcut]}
-                  showModes={activeMode === null && modes.length > 0}
-                />
-              </button>
-            ))}
+          {ownKeybinds.length > 0 && (
+            <section className="mt-6">
+              <h3 className="text-[17px] font-semibold wrap-anywhere">
+                All keybinds on {labels.get(selectedKey) ?? selectedKey}
+              </h3>
+              <div className="-mx-2 mt-1 flex flex-col gap-1">
+                {ownKeybinds.map(({ shortcut, index }) => (
+                  <button
+                    key={index}
+                    type="button"
+                    aria-current={index === open?.index || undefined}
+                    onClick={() => show(shortcut.keys, index)}
+                    className="rounded px-2 py-1.5 text-left wrap-anywhere hover:bg-soft aria-[current]:bg-current-item"
+                  >
+                    <span className="font-semibold">
+                      {formatKeys(shortcut.keys, labels)}
+                    </span>
+                    <ActionList
+                      shortcuts={[shortcut]}
+                      showModes={activeMode === null && modes.length > 0}
+                    />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {!isAdding && (
             <div className="mt-auto pt-3.5">
