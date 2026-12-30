@@ -6,18 +6,15 @@ import { PageMain } from "@/features/ui/PageMain";
 
 export default function EditorNotFound() {
   return (
-    <PageMain className="items-center justify-center gap-4 text-center">
+    <PageMain title="Diagram not found">
       <Suspense>
         <ForgetMissingDiagram />
       </Suspense>
-      <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-        Diagram not found
-      </h1>
-      <p className="max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
+      <p className="text-mute">
         This diagram doesn&apos;t exist, or may have been made private or
         deleted by its owner.
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-1.5">
         <Link href="/browse" className={buttonClasses()}>
           Browse diagrams
         </Link>

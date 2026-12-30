@@ -1,20 +1,14 @@
 "use client";
 
 import type { ButtonHTMLAttributes, Ref } from "react";
-import {
-  buttonClasses,
-  type ButtonTone,
-  type ButtonVariant,
-} from "./buttonClasses";
+import { buttonClasses, type ButtonTone } from "./buttonClasses";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: ButtonVariant;
   tone?: ButtonTone;
   ref?: Ref<HTMLButtonElement>;
 };
 
 export function Button({
-  variant,
   tone,
   type = "button",
   className = "",
@@ -25,7 +19,7 @@ export function Button({
     <button
       ref={ref}
       type={type}
-      className={`${buttonClasses({ variant, tone })} ${className}`.trim()}
+      className={`${buttonClasses({ tone })} ${className}`.trim()}
       {...props}
     />
   );

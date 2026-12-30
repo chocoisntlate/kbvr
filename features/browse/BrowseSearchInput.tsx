@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { inputClasses } from "@/features/ui/inputClasses";
 import { useFocusShortcut } from "@/features/ui/useFocusShortcut";
 
 export function BrowseSearchInput({
@@ -36,8 +37,9 @@ export function BrowseSearchInput({
       type="text"
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      placeholder="Search by name or description… (press s to focus)"
-      className="flex-1 min-w-0 rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
+      aria-label="Search by name or description"
+      placeholder="Search by name or description (S)"
+      className={`${inputClasses} flex-1`}
     />
   );
 }

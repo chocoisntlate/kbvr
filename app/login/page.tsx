@@ -9,8 +9,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <PageMain className="gap-6 *:max-w-xl">
-      <h1 className="text-lg font-semibold">Sign in</h1>
+    <PageMain title="Sign in">
       <LoginPageContent />
     </PageMain>
   );

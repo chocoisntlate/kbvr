@@ -39,7 +39,7 @@ export function ExportDataButton() {
         {exporting ? "Preparing…" : "Export my data"}
       </Button>
       {failed && (
-        <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-2 text-danger">
           Your data could not be exported, so nothing was downloaded. Please try
           again.
         </p>

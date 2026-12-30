@@ -8,6 +8,7 @@ import {
 import { BrowseSearchInput } from "@/features/browse/BrowseSearchInput";
 import { RefreshButton } from "@/features/ui/RefreshButton";
 import { BrowseResultsList } from "@/features/browse/BrowseResultsList";
+import { buttonClasses } from "@/features/ui/buttonClasses";
 import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
@@ -29,44 +30,30 @@ export default async function BrowsePage({
     `/browse?type=${t}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
-    <PageMain className="gap-4">
-      <h1 className="text-lg font-semibold">Browse</h1>
+    <PageMain title="Browse">
+      <nav aria-label="Type" className="flex gap-1.5">
+        {(["diagram", "layout"] as const).map((t) => (
+          <Link
+            key={t}
+            href={tabHref(t)}
+            aria-current={t === activeType ? "page" : undefined}
+            className={buttonClasses({
+              tone: t === activeType ? "primary" : "neutral",
+            })}
+          >
+            {t === "diagram" ? "Diagrams" : "Layouts"}
+          </Link>
+        ))}
+      </nav>
 
-      <div className="flex items-center gap-2 text-xs">
-        <Link
-          href={tabHref("diagram")}
-          className={`rounded-md border px-3 py-1.5 font-medium transition-colors outline-none focus-visible:border-teal-500 dark:focus-visible:border-teal-400 ${
-            activeType === "diagram"
-              ? "border-teal-500 bg-teal-50 text-teal-700 dark:border-teal-400 dark:bg-teal-950/40 dark:text-teal-300"
-              : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-          }`}
-        >
-          Diagrams
-        </Link>
-        <Link
-          href={tabHref("layout")}
-          className={`rounded-md border px-3 py-1.5 font-medium transition-colors outline-none focus-visible:border-teal-500 dark:focus-visible:border-teal-400 ${
-            activeType === "layout"
-              ? "border-teal-500 bg-teal-50 text-teal-700 dark:border-teal-400 dark:bg-teal-950/40 dark:text-teal-300"
-              : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-          }`}
-        >
-          Layouts
-        </Link>
-      </div>
-
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1.5">
         <BrowseSearchInput initialQuery={q} type={activeType} />
         <RefreshButton />
       </div>
 
       <Suspense
         key={`${activeType}:${q}`}
-        fallback={
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            Loading…
-          </p>
-        }
+        fallback={<p className="text-mute">Loading…</p>}
       >
         <BrowseResults activeType={activeType} q={q} />
       </Suspense>

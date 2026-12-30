@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Button } from "@/features/ui/Button";
+import { inputClasses } from "@/features/ui/inputClasses";
 import { updateDisplayName } from "./actions";
 
 export function DisplayNameForm({ initialName }: { initialName: string }) {
@@ -30,11 +31,12 @@ export function DisplayNameForm({ initialName }: { initialName: string }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <label className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+      <label htmlFor="display-name" className="font-medium">
         Display name
       </label>
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <input
+          id="display-name"
           type="text"
           value={name}
           onChange={(e) => {
@@ -42,17 +44,21 @@ export function DisplayNameForm({ initialName }: { initialName: string }) {
             setSaved(false);
           }}
           maxLength={30}
-          className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
+          className={`${inputClasses} flex-1`}
         />
         <Button type="submit" disabled={busy || name.trim().length === 0}>
           {busy ? "Saving…" : "Save"}
         </Button>
       </div>
       {error && (
-        <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+        <p role="alert" className="text-danger">
+          {error}
+        </p>
       )}
       {saved && !error && (
-        <p className="text-xs text-teal-600 dark:text-teal-400">Saved.</p>
+        <p role="status" className="text-accent">
+          Saved.
+        </p>
       )}
     </form>
   );

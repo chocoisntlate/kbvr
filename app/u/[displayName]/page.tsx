@@ -7,6 +7,7 @@ import {
 } from "@/features/posts/queries";
 import { DiagramPostCard } from "@/features/browse/DiagramPostCard";
 import { LayoutPostCard } from "@/features/browse/LayoutPostCard";
+import { Section } from "@/features/ui/Section";
 import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
@@ -50,17 +51,10 @@ export default async function PublicProfilePage({
   const savedLayoutIds = new Set(savedLayouts);
 
   return (
-    <PageMain>
-      <h1 className="text-lg font-semibold">{displayName}</h1>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-          Diagrams
-        </h2>
+    <PageMain title={displayName}>
+      <Section title="Diagrams">
         {diagrams.length === 0 && (
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            No public diagrams.
-          </p>
+          <p className="text-mute">No public diagrams.</p>
         )}
         {diagrams.map((post) => (
           <DiagramPostCard
@@ -69,16 +63,11 @@ export default async function PublicProfilePage({
             isSaved={savedDiagramIds.has(post.id)}
           />
         ))}
-      </section>
+      </Section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-          Layouts
-        </h2>
+      <Section title="Layouts">
         {layouts.length === 0 && (
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            No public layouts.
-          </p>
+          <p className="text-mute">No public layouts.</p>
         )}
         {layouts.map((post) => (
           <LayoutPostCard
@@ -88,7 +77,7 @@ export default async function PublicProfilePage({
             isDefault={defaultLayoutId === post.id}
           />
         ))}
-      </section>
+      </Section>
     </PageMain>
   );
 }

@@ -1,90 +1,57 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { MetadataCard } from "@/features/display/MetadataCard";
+import { Badge } from "@/features/ui/Badge";
 
-type Stat = string | { label: string; accent?: boolean };
-
-type PostCardProps = {
-  name: string;
-  description?: string;
-  ownerDisplayName: string | null;
-  isOfficial?: boolean;
-  createdAt: string;
-  stats: Stat[];
-  icon?: ReactNode;
-  actions: React.ReactNode;
-};
-
-export function OfficialBadge() {
-  return (
-    <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-medium text-teal-700 dark:bg-teal-950/50 dark:text-teal-300">
-      Official
-    </span>
-  );
-}
-
+/** One diagram or layout in a list, with its author and buttons beside it. */
 export function PostCard({
   name,
   description,
   ownerDisplayName,
   isOfficial,
   createdAt,
-  stats,
-  icon,
+  badges = [],
   actions,
-}: PostCardProps) {
+}: {
+  name: string;
+  description: string | null;
+  ownerDisplayName: string | null;
+  isOfficial: boolean;
+  createdAt: string;
+  badges?: string[];
+  actions: ReactNode;
+}) {
   return (
-    <MetadataCard
-      title={
-        <span className="flex items-center gap-2">
-          {icon}
+    <article className="-mx-2.5 grid items-center gap-x-5 gap-y-2 rounded px-2.5 py-3 hover:bg-page/40 md:grid-cols-[minmax(0,1fr)_9rem_19rem]">
+      <div className="min-w-0 wrap-anywhere">
+        <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold">
           {name}
-          {isOfficial && <OfficialBadge />}
-        </span>
-      }
-    >
-      <div className="flex flex-col gap-2">
-        {description && (
-          <p className="text-xs text-neutral-600 dark:text-neutral-400">
-            {description}
-          </p>
-        )}
-        {stats.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {stats.map((stat) => {
-              const label = typeof stat === "string" ? stat : stat.label;
-              const accent = typeof stat === "string" ? false : stat.accent;
-              return (
-                <span
-                  key={label}
-                  className={
-                    accent
-                      ? "rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-medium text-teal-700 dark:bg-teal-950/50 dark:text-teal-300"
-                      : "rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
-                  }
-                >
-                  {label}
-                </span>
-              );
-            })}
-          </div>
-        )}
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
-          By{" "}
-          {ownerDisplayName ? (
-            <Link
-              href={`/u/${encodeURIComponent(ownerDisplayName)}`}
-              className="hover:text-neutral-900 hover:underline dark:hover:text-neutral-100"
-            >
-              {ownerDisplayName}
-            </Link>
-          ) : (
-            "Unknown"
-          )}{" "}
-          · {new Date(createdAt).toLocaleDateString()}
-        </p>
-        <div className="flex flex-wrap gap-2">{actions}</div>
+          {isOfficial && <Badge>Official</Badge>}
+          {badges.map((badge) => (
+            <Badge key={badge}>{badge}</Badge>
+          ))}
+        </h3>
+        {description && <p className="text-mute">{description}</p>}
       </div>
-    </MetadataCard>
+      <p className="text-mute wrap-anywhere">
+        By{" "}
+        {ownerDisplayName ? (
+          <Link
+            href={`/u/${encodeURIComponent(ownerDisplayName)}`}
+            className="hover:text-ink hover:underline"
+          >
+            {ownerDisplayName}
+          </Link>
+        ) : (
+          "Unknown"
+        )}
+        <br className="hidden md:inline" />
+        <span className="md:hidden"> · </span>
+        {/* The server may format dates for another place than the browser. */}
+        <time dateTime={createdAt} suppressHydrationWarning>
+          {new Date(createdAt).toLocaleDateString()}
+        </time>
+      </p>
+      <div className="flex flex-wrap gap-1.5 md:justify-end">{actions}</div>
+    </article>
   );
 }

@@ -8,16 +8,7 @@ function openModal(dialog: HTMLDialogElement | null) {
   if (dialog && !dialog.open) dialog.showModal();
 }
 
-export function ModalShell({
-  children,
-  size = "sm",
-  scroll = false,
-}: {
-  children: React.ReactNode;
-  size?: "sm" | "md";
-  scroll?: boolean;
-}) {
-  const maxWidth = size === "md" ? "max-w-md" : "max-w-sm";
+export function ModalShell({ children }: { children: React.ReactNode }) {
   return (
     <dialog
       ref={openModal}
@@ -26,9 +17,7 @@ export function ModalShell({
         if (e.key === "Escape") e.preventDefault();
       }}
       onCancel={(e) => e.preventDefault()}
-      className={`m-auto w-full ${maxWidth} rounded-lg bg-white p-4 text-neutral-900 backdrop:bg-black/30 dark:bg-neutral-900 dark:text-neutral-100 dark:backdrop:bg-black/50 ${
-        scroll ? "max-h-[90vh] flex flex-col" : ""
-      }`}
+      className="m-auto w-full max-w-md rounded bg-panel p-5 text-ink backdrop:bg-black/50"
     >
       {children}
     </dialog>
@@ -52,19 +41,11 @@ export function ConfirmDialog({
 }) {
   return (
     <ModalShell>
-      <h3 className="mb-3 text-sm font-semibold">{title}</h3>
-      <p className="mb-4 text-xs text-neutral-600 dark:text-neutral-400">
-        {message}
-      </p>
-      <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button
-          variant="ghost"
-          tone={danger ? "danger" : "primary"}
-          onClick={onConfirm}
-        >
+      <h3 className="mb-1 text-[17px] font-semibold">{title}</h3>
+      <p className="mb-4 text-mute">{message}</p>
+      <div className="flex justify-end gap-1.5">
+        <Button onClick={onCancel}>Cancel</Button>
+        <Button tone={danger ? "danger" : "primary"} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

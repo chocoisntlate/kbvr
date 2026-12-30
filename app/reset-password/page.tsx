@@ -9,8 +9,7 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return (
-    <PageMain className="gap-6 *:max-w-sm">
-      <h1 className="text-lg font-semibold">Reset your password</h1>
+    <PageMain title="Reset your password">
       <ResetPasswordForm />
     </PageMain>
   );
