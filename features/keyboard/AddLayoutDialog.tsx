@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { QWERTY_US_80 } from "@/examples/default.layout";
 import { useAuth } from "@/features/auth/AuthContext";
 import {
@@ -10,15 +10,19 @@ import {
 } from "@/features/posts/readActions";
 import type { LayoutPostSummary } from "@/features/posts/types";
 import { isSupabaseConfigured } from "@/utils/supabase/config";
-import type { Layout } from "../spec/layoutSchema";
+import { importJsonFile } from "../display/importExportUtil";
+import { LayoutSchema, type Layout } from "../spec/layoutSchema";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
+import { FileInput } from "../ui/FileInput";
 import { inputClasses } from "../ui/inputClasses";
 import { ModalShell } from "../ui/Modal";
 
+/** How many layouts a group shows before "Show more". */
+const SHORT_LIST = 5;
 const LOAD_ERROR = "Couldn't load the layouts. Please try again.";
 
-/** Copies a standard, own, saved or public layout into the diagram. */
+/** Copies a standard, own, saved, public or imported layout into the diagram. */
 export function AddLayoutDialog({
   onCancel,
   onAdd,
@@ -38,6 +42,7 @@ export function AddLayoutDialog({
   } | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -102,10 +107,7 @@ export function AddLayoutDialog({
   return (
     <ModalShell>
       <h3 className="mb-1 text-[17px] font-semibold">Add a layout</h3>
-      <p className="mb-3 text-mute">
-        The diagram gets its own copy. To use a layout file, cancel and choose
-        Import, then Layout.
-      </p>
+      <p className="mb-3 text-mute">The diagram gets its own copy.</p>
       <input
         autoFocus
         type="text"
@@ -138,7 +140,7 @@ export function AddLayoutDialog({
             {mine === null ? (
               !error && <Note>Loading…</Note>
             ) : mine.some(matches) ? (
-              mine.filter(matches).map(postRow)
+              <ShortList key={term} items={mine.filter(matches).map(postRow)} />
             ) : (
               <Note>{term ? "None match." : "None yet."}</Note>
             )}
@@ -152,17 +154,41 @@ export function AddLayoutDialog({
             ) : (
               <>
                 {found.posts.length === 0 && <Note>None found.</Note>}
-                {found.posts.filter(({ id }) => !myIds.has(id)).map(postRow)}
-                {found.hasMore && <Note>Search to find more.</Note>}
+                <ShortList
+                  key={found.query}
+                  items={found.posts
+                    .filter(({ id }) => !myIds.has(id))
+                    .map(postRow)}
+                  end={found.hasMore && <Note>Search to find more.</Note>}
+                />
               </>
             )}
           </LayoutGroup>
         )}
       </div>
 
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex justify-between gap-1.5">
+        <Button
+          disabled={isAdding}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          Import from file
+        </Button>
         <Button onClick={onCancel}>Cancel</Button>
       </div>
+      <FileInput
+        inputRef={fileInputRef}
+        label="Layout file"
+        onFile={(file) =>
+          importJsonFile({
+            file,
+            kind: "layout",
+            schema: LayoutSchema,
+            onLoad: (layout) => setError(onAdd(layout)),
+            onError: setError,
+          })
+        }
+      />
     </ModalShell>
   );
 }
@@ -179,6 +205,27 @@ function LayoutGroup({
       <h4 className="font-semibold">{title}</h4>
       <div className="mt-1 flex flex-col gap-1">{children}</div>
     </section>
+  );
+}
+
+/** Shows the first few items, and the rest and `end` on request. */
+function ShortList({ items, end }: { items: ReactNode[]; end?: ReactNode }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  if (isExpanded || items.length <= SHORT_LIST) {
+    return (
+      <>
+        {items}
+        {end}
+      </>
+    );
+  }
+  return (
+    <>
+      {items.slice(0, SHORT_LIST)}
+      <Button className="self-start" onClick={() => setIsExpanded(true)}>
+        Show {items.length - SHORT_LIST} more
+      </Button>
+    </>
   );
 }
 

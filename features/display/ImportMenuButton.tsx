@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useRef } from "react";
+import { FileInput } from "@/features/ui/FileInput";
 import { MenuButton } from "@/features/ui/MenuButton";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 import { DiagramSchema } from "../spec/diagramSchema";
@@ -76,30 +77,5 @@ export function ImportMenuButton({
         }
       />
     </>
-  );
-}
-
-function FileInput({
-  inputRef,
-  label,
-  onFile,
-}: {
-  inputRef: RefObject<HTMLInputElement | null>;
-  label: string;
-  onFile: (file: File) => void;
-}) {
-  return (
-    <input
-      ref={inputRef}
-      type="file"
-      accept=".json,application/json"
-      aria-label={label}
-      className="hidden"
-      onChange={(e) => {
-        const file = e.target.files?.[0];
-        if (file) onFile(file);
-        e.target.value = ""; // so that the same file can be picked again
-      }}
-    />
   );
 }
