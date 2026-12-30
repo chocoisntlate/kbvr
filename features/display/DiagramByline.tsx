@@ -12,12 +12,12 @@ export function DiagramByline({ meta }: { meta: PostMeta }) {
     user?.id === meta.ownerId ? "you" : (ownerDisplayName ?? "Unknown");
 
   return (
-    <p className="text-mute wrap-anywhere">
+    <p className="text-xs text-mute wrap-anywhere">
       By{" "}
       {ownerDisplayName ? (
         <Link
           href={`/u/${encodeURIComponent(ownerDisplayName)}`}
-          className="hover:text-ink hover:underline"
+          className="font-semibold hover:text-ink hover:underline"
         >
           {owner}
         </Link>

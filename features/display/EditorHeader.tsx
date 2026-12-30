@@ -75,7 +75,7 @@ export function EditorHeader() {
               type="button"
               onClick={() => setIsExpanded((prev) => !prev)}
               aria-expanded={isExpanded}
-              className={`text-left whitespace-pre-wrap text-mute ${
+              className={`mt-1.5 text-left whitespace-pre-wrap ${
                 isExpanded ? "" : "line-clamp-2"
               }`}
             >
