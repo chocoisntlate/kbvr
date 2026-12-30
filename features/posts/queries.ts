@@ -2,6 +2,7 @@ import { cache } from "react";
 import { getServerAuthContext } from "@/utils/supabase/server";
 import { createPublicClient } from "@/utils/supabase/public";
 import { isSupabaseConfigured } from "@/utils/supabase/config";
+import { getExampleDiagram, searchExampleDiagrams } from "./examplePosts";
 import { Diagram } from "@/features/spec/diagramSchema";
 import { Layout } from "@/features/spec/layoutSchema";
 import {
@@ -170,6 +171,11 @@ export async function searchPosts(
   query: string,
   page: number = 0,
 ): Promise<SearchPostsResult> {
+  if (!isSupabaseConfigured()) {
+    const posts = type === "diagram" ? searchExampleDiagrams(query) : [];
+    return { posts, hasMore: false };
+  }
+
   return safely({ posts: [], hasMore: false }, async () => {
     const { supabase } = await getServerContext();
     const table = type === "diagram" ? "diagrams" : "layouts";
@@ -206,6 +212,11 @@ export async function searchPosts(
 export const getDiagramById = cache(async function getDiagramById(
   id: string,
 ): Promise<{ post: DiagramPost; isSavedByMe: boolean } | null> {
+  if (!isSupabaseConfigured()) {
+    const post = getExampleDiagram(id);
+    return post ? { post, isSavedByMe: false } : null;
+  }
+
   return safely(null, async () => {
     const { supabase, user } = await getServerContext();
 
