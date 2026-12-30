@@ -9,8 +9,6 @@ import { useKeyboardContent } from "../keyboard/KeyboardContext";
 export type AskFirst = (
   action: () => void,
   options?: {
-    /** What the action replaces; by default both the diagram and layout. */
-    only?: "diagram" | "layout";
     message?: string;
   },
 ) => void;
@@ -25,8 +23,7 @@ const isSame = (a: object, b: object) =>
  * can't block them; revisit if it adds a way.
  */
 export function useUnsavedChangesGuard() {
-  const { keyDiagram, savedDiagram, keyLayout, savedLayout } =
-    useKeyboardContent();
+  const { keyDiagram, savedDiagram } = useKeyboardContent();
   const router = useRouter();
   const [question, setQuestion] = useState<{
     message: string;
@@ -34,19 +31,16 @@ export function useUnsavedChangesGuard() {
   } | null>(null);
   const isLeaving = useRef(false);
 
-  const hasDiagramChanged = () => !isSame(keyDiagram, savedDiagram);
-  const hasLayoutChanged = () => !isSame(keyLayout, savedLayout);
+  const hasChanged = () => !isSame(keyDiagram, savedDiagram);
 
-  const askFirst: AskFirst = (action, { only, message } = {}) => {
-    const isDiagramChanged = only !== "layout" && hasDiagramChanged();
-    const isLayoutChanged = only !== "diagram" && hasLayoutChanged();
-    if (!isDiagramChanged && !isLayoutChanged) return action();
+  const askFirst: AskFirst = (action, { message } = {}) => {
+    if (!hasChanged()) return action();
 
     setQuestion({
       action,
       message:
         message ??
-        `Your changes to this ${isDiagramChanged ? "diagram" : "layout"} haven't been saved and will be lost.`,
+        "Your changes to this diagram haven't been saved and will be lost.",
     });
   };
 
@@ -72,7 +66,7 @@ export function useUnsavedChangesGuard() {
     const isRestart = isOpenAlready && pathname + search === "/editor?new=1";
     if (isOpenAlready && !isRestart) return;
     // The link does it by itself, and shows that its page is loading.
-    if (!isRestart && !hasDiagramChanged() && !hasLayoutChanged()) return;
+    if (!isRestart && !hasChanged()) return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -85,7 +79,7 @@ export function useUnsavedChangesGuard() {
 
   const handleBeforeUnload = useEffectEvent((e: BeforeUnloadEvent) => {
     if (isLeaving.current) return;
-    if (hasDiagramChanged() || hasLayoutChanged()) {
+    if (hasChanged()) {
       e.preventDefault();
     }
   });

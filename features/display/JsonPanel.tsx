@@ -19,6 +19,7 @@ const plexMono = IBM_Plex_Mono({
 /** Edits the diagram or layout as JSON, in the place of the key panel. */
 export function JsonPanel() {
   const { isJsonEditorVisible } = useKeyboardUI();
+  const { layoutIndex } = useKeyboardContent();
   const [target, setTarget] = useState<"diagram" | "layout">("diagram");
 
   if (!isJsonEditorVisible) return null;
@@ -31,6 +32,8 @@ export function JsonPanel() {
       className={`${sidePanelClasses} w-100 gap-2.5 px-3.5 py-3`}
     >
       <Editor
+        // So that an edit still waiting to be applied can't reach another layout.
+        key={target === "layout" ? layoutIndex : undefined}
         tabs={
           <>
             <Button
@@ -56,7 +59,13 @@ export function JsonPanel() {
 
 function DiagramJson({ tabs }: { tabs: React.ReactNode }) {
   const { keyDiagram, setKeyDiagram } = useKeyboardContent();
-  const draft = useJsonDraft(keyDiagram, setKeyDiagram, DiagramSchema);
+  // Last, because they are by far the longest part.
+  const { layouts, ...rest } = keyDiagram;
+  const draft = useJsonDraft(
+    layouts ? { ...rest, layouts } : rest,
+    setKeyDiagram,
+    DiagramSchema,
+  );
   return <JsonEditor label="Diagram JSON" tabs={tabs} {...draft} />;
 }
 

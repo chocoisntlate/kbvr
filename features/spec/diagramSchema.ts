@@ -1,4 +1,7 @@
 import * as z from "zod";
+import { LayoutSchema } from "./layoutSchema";
+
+export const MAX_LAYOUTS = 10;
 
 export const ShortcutSchema = z.object({
   keys: z.array(z.string().min(1).max(50)).min(1).max(5),
@@ -14,13 +17,9 @@ export const DiagramSchema = z
     createdBy: z.string().max(100).optional(),
 
     modes: z.array(z.string().min(1).max(100)).optional(),
-    intendedLayout: z
-      .object({
-        name: z.string().min(1).max(100),
-        fingerprint: z.string().max(64),
-      })
-      .optional(),
     shortcuts: z.array(ShortcutSchema).min(1),
+    /** The first one shows by default; without any, the standard layout does. */
+    layouts: z.array(LayoutSchema).max(MAX_LAYOUTS).optional(),
   })
   .superRefine((diagram, ctx) => {
     // A shortcut's mode must be one of the declared modes (none declared → no mode is valid).

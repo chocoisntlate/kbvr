@@ -12,8 +12,6 @@ import {
   updateDiagram,
   saveDiagramReference,
   saveNewLayout,
-  updateLayout,
-  saveLayoutReference,
 } from "./actions";
 
 type SavePostProps =
@@ -26,10 +24,11 @@ type SavePostProps =
       onSaved: () => void;
     }
   | {
+      /** Always published as a new post. */
       kind: "layout";
       data: Layout;
-      meta: PostMeta | null;
-      onMetaChange: (meta: PostMeta) => void;
+      meta?: undefined;
+      onMetaChange?: undefined;
       /** What is on screen has been stored. */
       onSaved: () => void;
     };
@@ -66,7 +65,7 @@ export function useSavePost(
     onError(null);
     try {
       const nextMeta = await write();
-      if (nextMeta) onMetaChange(nextMeta);
+      if (nextMeta) onMetaChange?.(nextMeta);
       onDone?.();
     } catch (err) {
       console.error(err);
@@ -90,14 +89,10 @@ export function useSavePost(
   const handleClick = () => {
     if (!user) {
       onSignInNeeded();
-    } else if (!meta) {
+    } else if (kind === "layout" || !meta) {
       setStep("visibility-new");
     } else if (isOwnedByMe) {
-      saveContent(() =>
-        kind === "diagram"
-          ? updateDiagram(meta.id, props.data)
-          : updateLayout(meta.id, props.data),
-      );
+      saveContent(() => updateDiagram(meta.id, props.data));
     } else {
       setStep(alreadySavedReference ? "visibility-fork" : "fork-choice");
     }
@@ -109,14 +104,13 @@ export function useSavePost(
     saveContent(() =>
       kind === "diagram"
         ? saveNewDiagram(props.data, isPublic, meta?.id)
-        : saveNewLayout(props.data, isPublic, meta?.id),
+        : saveNewLayout(props.data, isPublic),
     );
 
   const handleChooseOriginal = () => {
     if (!meta) return;
     save(async () => {
-      if (kind === "diagram") await saveDiagramReference(meta.id);
-      else await saveLayoutReference(meta.id);
+      await saveDiagramReference(meta.id);
       return { ...meta, isSavedByMe: true };
     });
   };

@@ -31,11 +31,6 @@ export function getKeyLabels(layout: Layout): KeyLabels {
   return labels;
 }
 
-/** The layout's own keys, without the mouse keys. */
-export function getValidKeyIds(layout: Layout): Set<string> {
-  return new Set(layout.rows.flat().flatMap(({ id }) => id ?? []));
-}
-
 export function getDisplayKey(shortcut: Shortcut): string {
   return shortcut.keys[shortcut.keys.length - 1];
 }

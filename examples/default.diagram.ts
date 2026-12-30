@@ -3,7 +3,6 @@ import { Diagram } from "@/features/spec/diagramSchema";
 export const INTRODUCTION_DIAGRAM: Diagram = {
   name: "Introduction Diagram",
   description: "Start by hovering over the number keys!",
-  intendedLayout: { name: "QWERTY US 80%", fingerprint: "1ynpbrt" },
   shortcuts: [
     {
       keys: ["ctrl-left", "w"],

@@ -4,11 +4,17 @@ import { createContext, useContext, useState } from "react";
 import { Diagram } from "../spec/diagramSchema";
 import { Layout } from "@/features/spec/layoutSchema";
 import { INTRODUCTION_DIAGRAM } from "@/examples/default.diagram";
-import { QWERTY_US_80 } from "../../examples/default.layout";
+import {
+  appendLayout,
+  getShownIndex,
+  getShownLayout,
+  removeLayoutAt,
+  replaceLayout,
+} from "../diagram/layouts";
 import { PostMeta } from "@/features/posts/types";
 
 // ------------------------------------------------------------------
-// Content: diagram/layout data + their saved-post metadata.
+// Content: the diagram with its layouts + its saved-post metadata.
 // Changes only on import/save/switch, so components that only read
 // this (e.g. InfoDisplay) don't re-render on key clicks or mode toggles.
 // ------------------------------------------------------------------
@@ -19,14 +25,17 @@ type KeyboardContentType = {
   /** The diagram as it was last opened, imported or saved. */
   savedDiagram: Diagram;
   setSavedDiagram: React.Dispatch<React.SetStateAction<Diagram>>;
+  /** The diagram's layout that is showing. */
   keyLayout: Layout;
-  setKeyLayout: React.Dispatch<React.SetStateAction<Layout>>;
-  savedLayout: Layout;
-  setSavedLayout: React.Dispatch<React.SetStateAction<Layout>>;
+  layoutIndex: number;
+  setKeyLayout: (layout: Layout) => void;
+  showLayout: (index: number) => void;
+  /** Adds a layout to the diagram and shows it. */
+  addLayout: (layout: Layout) => void;
+  /** Removes the layout that is showing. */
+  removeLayout: () => void;
   currentDiagramMeta: PostMeta | null;
   setCurrentDiagramMeta: React.Dispatch<React.SetStateAction<PostMeta | null>>;
-  currentLayoutMeta: PostMeta | null;
-  setCurrentLayoutMeta: React.Dispatch<React.SetStateAction<PostMeta | null>>;
 };
 
 const KeyboardContentContext = createContext<KeyboardContentType | undefined>(
@@ -98,30 +107,22 @@ export const usePressedKeys = () => {
 
 export function KeyboardContextProvider({
   initialDiagram,
-  initialLayout,
   initialDiagramMeta,
-  initialLayoutMeta,
   children,
 }: {
   initialDiagram?: Diagram;
-  initialLayout?: Layout;
   initialDiagramMeta?: PostMeta | null;
-  initialLayoutMeta?: PostMeta | null;
   children: React.ReactNode;
 }) {
   const [keyDiagram, setKeyDiagram] = useState<Diagram>(
     initialDiagram ?? INTRODUCTION_DIAGRAM,
   );
-  const [keyLayout, setKeyLayout] = useState<Layout>(
-    initialLayout ?? QWERTY_US_80,
-  );
+  const [chosenLayout, setChosenLayout] = useState(0);
+  const layoutIndex = getShownIndex(keyDiagram, chosenLayout);
+  const keyLayout = getShownLayout(keyDiagram, layoutIndex);
   const [savedDiagram, setSavedDiagram] = useState(keyDiagram);
-  const [savedLayout, setSavedLayout] = useState(keyLayout);
   const [currentDiagramMeta, setCurrentDiagramMeta] = useState<PostMeta | null>(
     initialDiagramMeta ?? null,
-  );
-  const [currentLayoutMeta, setCurrentLayoutMeta] = useState<PostMeta | null>(
-    initialLayoutMeta ?? null,
   );
 
   const [isJsonEditorVisible, setJsonEditorVisible] = useState<boolean>(false);
@@ -129,6 +130,21 @@ export function KeyboardContextProvider({
 
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(() => new Set());
   const [previewKeys, setPreviewKeys] = useState<Set<string> | null>(null);
+
+  const showLayout = (index: number) => {
+    setChosenLayout(index);
+    setPressedKeys(new Set()); // the other layout may not have the held keys
+  };
+  const setKeyLayout = (layout: Layout) =>
+    setKeyDiagram((prev) => replaceLayout(prev, layoutIndex, layout));
+  const addLayout = (layout: Layout) => {
+    setKeyDiagram((prev) => appendLayout(prev, layout));
+    showLayout(keyDiagram.layouts?.length ?? 0);
+  };
+  const removeLayout = () => {
+    setKeyDiagram((prev) => removeLayoutAt(prev, layoutIndex));
+    showLayout(0);
+  };
 
   return (
     <KeyboardContentContext.Provider
@@ -138,13 +154,13 @@ export function KeyboardContextProvider({
         savedDiagram,
         setSavedDiagram,
         keyLayout,
+        layoutIndex,
         setKeyLayout,
-        savedLayout,
-        setSavedLayout,
+        showLayout,
+        addLayout,
+        removeLayout,
         currentDiagramMeta,
         setCurrentDiagramMeta,
-        currentLayoutMeta,
-        setCurrentLayoutMeta,
       }}
     >
       <KeyboardUIContext.Provider

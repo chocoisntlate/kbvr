@@ -3,7 +3,7 @@
 import { useRef, type RefObject } from "react";
 import { MenuButton } from "@/features/ui/MenuButton";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
-import { DiagramSchema } from "../spec/diagramSchema";
+import { DiagramSchema, MAX_LAYOUTS } from "../spec/diagramSchema";
 import { LayoutSchema } from "../spec/layoutSchema";
 import { importJsonFile } from "./importExportUtil";
 import type { AskFirst } from "./useUnsavedChangesGuard";
@@ -17,12 +17,12 @@ export function ImportMenuButton({
   onImportError: (message: string | null) => void;
 }) {
   const {
+    keyDiagram,
     setKeyDiagram,
     setSavedDiagram,
     setCurrentDiagramMeta,
-    setKeyLayout,
-    setSavedLayout,
-    setCurrentLayoutMeta,
+    showLayout,
+    addLayout,
   } = useKeyboardContent();
   const diagramInputRef = useRef<HTMLInputElement>(null);
   const layoutInputRef = useRef<HTMLInputElement>(null);
@@ -34,17 +34,11 @@ export function ImportMenuButton({
         items={[
           {
             label: "Diagram",
-            onSelect: () =>
-              askFirst(() => diagramInputRef.current?.click(), {
-                only: "diagram",
-              }),
+            onSelect: () => askFirst(() => diagramInputRef.current?.click()),
           },
           {
             label: "Layout",
-            onSelect: () =>
-              askFirst(() => layoutInputRef.current?.click(), {
-                only: "layout",
-              }),
+            onSelect: () => layoutInputRef.current?.click(),
           },
         ]}
       />
@@ -62,6 +56,7 @@ export function ImportMenuButton({
               setSavedDiagram(data);
               // No longer the open post, so Save must not overwrite it.
               setCurrentDiagramMeta(null);
+              showLayout(0);
               onImportError(null);
             },
             onError: onImportError,
@@ -77,9 +72,13 @@ export function ImportMenuButton({
             kind: "layout",
             schema: LayoutSchema,
             onLoad: (data) => {
-              setKeyLayout(data);
-              setSavedLayout(data);
-              setCurrentLayoutMeta(null);
+              if ((keyDiagram.layouts?.length ?? 0) >= MAX_LAYOUTS) {
+                onImportError(
+                  `A diagram can have at most ${MAX_LAYOUTS} layouts.`,
+                );
+                return;
+              }
+              addLayout(data);
               onImportError(null);
             },
             onError: onImportError,

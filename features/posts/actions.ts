@@ -229,10 +229,6 @@ export async function saveNewLayout(
   return insertPost("layouts", LayoutSchema, data, isPublic, forkedFromId);
 }
 
-export async function updateLayout(id: string, data: Layout): Promise<void> {
-  return updatePost("layouts", LayoutSchema, id, data);
-}
-
 export async function duplicateLayout(
   sourceId: string,
   isPublic: boolean,

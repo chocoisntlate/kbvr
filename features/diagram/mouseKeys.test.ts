@@ -7,7 +7,7 @@ import {
   makeShortcut,
 } from "@/test/builders";
 
-import { getLayoutMismatch } from "./layoutMatch";
+import { getMissingKeyIds } from "./layoutMatch";
 import { getMouseRow, MOUSE_KEYS } from "./mouseKeys";
 import { getKeyLabels } from "./shortcut";
 
@@ -35,6 +35,6 @@ describe("mouse keys", () => {
   });
 
   it("never missing from a layout", () => {
-    expect(getLayoutMismatch(mouseDiagram, makeLayout()).count).toBe(0);
+    expect(getMissingKeyIds(mouseDiagram, makeLayout())).toEqual([]);
   });
 });

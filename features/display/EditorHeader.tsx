@@ -9,9 +9,9 @@ import {
 import { Button } from "../ui/Button";
 import { KeyHint } from "../ui/KeyHint";
 import { isTypingTarget } from "../ui/isTypingTarget";
-import { DiagramLayoutPairing } from "./DiagramLayoutPairing";
 import { ExportMenuButton } from "./ExportMenuButton";
 import { ImportMenuButton } from "./ImportMenuButton";
+import { MissingKeysWarning } from "./MissingKeysWarning";
 import { SaveMenuButton } from "./SaveMenuButton";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
@@ -21,7 +21,12 @@ export function EditorHeader() {
   const { setPressedKeys } = usePressedKeys();
   const { askFirst, dialog } = useUnsavedChangesGuard();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [fileError, setFileError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    text: string;
+    isError: boolean;
+  } | null>(null);
+  const showError = (text: string | null) =>
+    setNotice(text === null ? null : { text, isError: true });
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -73,25 +78,37 @@ export function EditorHeader() {
           <Button onClick={() => setPressedKeys(new Set())}>
             Reset keys<KeyHint>Esc</KeyHint>
           </Button>
-          <ImportMenuButton askFirst={askFirst} onImportError={setFileError} />
+          <ImportMenuButton askFirst={askFirst} onImportError={showError} />
           <ExportMenuButton />
-          <SaveMenuButton askFirst={askFirst} onSaveError={setFileError} />
+          <SaveMenuButton
+            askFirst={askFirst}
+            onSaveError={showError}
+            onLayoutSaved={() =>
+              setNotice({
+                text: "Layout saved to your library.",
+                isError: false,
+              })
+            }
+          />
         </div>
       </div>
 
-      {fileError && (
-        <div role="alert" className="flex items-start gap-3 text-danger">
-          <span>{fileError}</span>
+      {notice && (
+        <div
+          role={notice.isError ? "alert" : "status"}
+          className={`flex items-start gap-3 ${notice.isError ? "text-danger" : "text-accent"}`}
+        >
+          <span>{notice.text}</span>
           <button
             type="button"
-            onClick={() => setFileError(null)}
+            onClick={() => setNotice(null)}
             className="font-medium underline"
           >
             Dismiss
           </button>
         </div>
       )}
-      <DiagramLayoutPairing />
+      <MissingKeysWarning />
       {dialog}
     </header>
   );

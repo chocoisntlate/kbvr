@@ -10,9 +10,11 @@ import type { AskFirst } from "./useUnsavedChangesGuard";
 export function SaveMenuButton({
   askFirst,
   onSaveError,
+  onLayoutSaved,
 }: {
   askFirst: AskFirst;
   onSaveError: (message: string | null) => void;
+  onLayoutSaved: () => void;
 }) {
   const router = useRouter();
   const {
@@ -21,9 +23,6 @@ export function SaveMenuButton({
     currentDiagramMeta,
     setCurrentDiagramMeta,
     keyLayout,
-    setSavedLayout,
-    currentLayoutMeta,
-    setCurrentLayoutMeta,
   } = useKeyboardContent();
 
   const callbacks = {
@@ -45,13 +44,7 @@ export function SaveMenuButton({
     callbacks,
   );
   const layoutSave = useSavePost(
-    {
-      kind: "layout",
-      data: keyLayout,
-      meta: currentLayoutMeta,
-      onMetaChange: setCurrentLayoutMeta,
-      onSaved: () => setSavedLayout(keyLayout),
-    },
+    { kind: "layout", data: keyLayout, onSaved: onLayoutSaved },
     callbacks,
   );
 
@@ -87,7 +80,7 @@ export function SaveMenuButton({
             disabled: diagramSave.isSaving,
           },
           {
-            label: layoutSave.isCopy ? "Copy of layout" : "Layout",
+            label: "Layout",
             onSelect: layoutSave.handleClick,
             disabled: layoutSave.isSaving,
           },
