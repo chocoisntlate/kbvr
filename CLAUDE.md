@@ -6,7 +6,7 @@ npm run build    # production build
 npm run start    # run production build
 npm run lint     # eslint (flat config: eslint.config.mjs)
 npm test         # unit tests (vitest, *.test.ts), also run in CI
-npm run test:integration  # *.integration.test.ts, needs local Supabase, not run in CI
+npm run test:integration  # *.integration.test.ts, needs local Supabase, also run in CI
 ```
 
 The user runs `npm run dev` themselves to manually verify changes in the browser — don't start the dev server on their behalf. Verify changes with `npm run lint` (and `npm run build` when relevant). After making changes, run `npx prettier --write .`.
