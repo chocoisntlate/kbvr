@@ -128,7 +128,7 @@ export function ShortcutList() {
           id="shortcut-list"
           role="listbox"
           aria-label="Shortcuts"
-          className="grid grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))] content-start items-start gap-x-4 lg:absolute lg:inset-0 lg:overflow-y-auto lg:[scrollbar-gutter:stable]"
+          className="grid grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))] content-start items-start gap-x-4 lg:absolute lg:inset-0 lg:overflow-y-auto lg:[scrollbar-gutter:stable]"
           // Keeps the search box focused, so the arrow keys go on working.
           onMouseDown={(e) => e.preventDefault()}
           onMouseLeave={() => preview(null)}
@@ -145,7 +145,7 @@ export function ShortcutList() {
                 aria-selected={isPinned}
                 onMouseEnter={() => preview(index)}
                 onClick={() => pin(index)}
-                className={`flex cursor-pointer items-baseline gap-3 rounded px-1.5 py-1 text-[13.5px] ${
+                className={`cursor-pointer rounded px-1.5 py-1 text-[13.5px] wrap-anywhere ${
                   isPinned
                     ? "bg-selected text-selected-ink"
                     : index === activeIndex
@@ -153,20 +153,18 @@ export function ShortcutList() {
                       : ""
                 }`}
               >
-                <span
-                  className={`w-28 shrink-0 font-semibold wrap-anywhere ${
+                <p
+                  className={`font-semibold ${
                     isPinned || index === activeIndex ? "" : "text-accent"
                   }`}
                 >
                   {combo}
-                </span>
-                <div className="min-w-0 flex-1 wrap-anywhere">
-                  <ActionList
-                    shortcuts={shortcuts}
-                    showModes={showModes}
-                    highlight={query.trim()}
-                  />
-                </div>
+                </p>
+                <ActionList
+                  shortcuts={shortcuts}
+                  showModes={showModes}
+                  highlight={query.trim()}
+                />
               </li>
             );
           })}
@@ -177,7 +175,7 @@ export function ShortcutList() {
 }
 
 const ROW_HEIGHT = 4;
-const GAP = 4;
+const GAP = 8;
 
 /**
  * Packs the columns, so that a tall item leaves no empty space beside it: rows
