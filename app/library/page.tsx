@@ -26,7 +26,7 @@ async function LibraryServerContent() {
 
   if (!user) {
     return (
-      <SignInPrompt message="Sign in to see your saved diagrams and layouts." />
+      <SignInPrompt message="Sign in to see your own and bookmarked diagrams and layouts." />
     );
   }
 

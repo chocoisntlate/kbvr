@@ -37,7 +37,8 @@ export function LibraryList({ diagrams, layouts }: LibraryData) {
       <Section title="Diagrams">
         {diagrams.length === 0 && (
           <p className="text-mute">
-            No diagrams yet. Save one from Browse or the editor.
+            No diagrams yet. Bookmark one in Browse, or save your own in the
+            editor.
           </p>
         )}
         {diagrams.length > 0 && filteredDiagrams.length === 0 && (
@@ -51,7 +52,8 @@ export function LibraryList({ diagrams, layouts }: LibraryData) {
       <Section title="Layouts">
         {layouts.length === 0 && (
           <p className="text-mute">
-            No layouts yet. Save one from Browse or the editor.
+            No layouts yet. Bookmark one in Browse, or publish your own in the
+            editor.
           </p>
         )}
         {layouts.length > 0 && filteredLayouts.length === 0 && (

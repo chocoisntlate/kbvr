@@ -8,6 +8,7 @@ import { KeyHint } from "@/features/ui/KeyHint";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 import type { AskFirst } from "./useUnsavedChangesGuard";
 
+/** Saves your own diagram, or bookmarks or duplicates someone else's. */
 export function SaveButton({
   askFirst,
   onSaveError,
@@ -28,7 +29,7 @@ export function SaveButton({
     onSignInNeeded: () =>
       askFirst(() => router.push("/login"), {
         message:
-          "You need to sign in to save, and leaving this page loses your changes. To keep them, cancel and export them first.",
+          "You need to sign in first, and leaving this page loses your changes. To keep them, cancel and export them first.",
       }),
   };
   const diagramSave = useSavePost(
@@ -62,16 +63,24 @@ export function SaveButton({
   });
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="flex gap-1.5">
+      {diagramSave.isSomeoneElses && (
+        <Button
+          onClick={diagramSave.handleBookmark}
+          disabled={diagramSave.isSaving || diagramSave.isBookmarked}
+        >
+          {diagramSave.isBookmarked ? "Bookmarked" : "Bookmark"}
+        </Button>
+      )}
       <Button
         tone="primary"
         onClick={diagramSave.handleClick}
         disabled={diagramSave.isSaving}
       >
-        {diagramSave.isSaving
-          ? "Saving…"
-          : diagramSave.isCopy
-            ? "Save a copy"
+        {diagramSave.isSomeoneElses
+          ? "Duplicate"
+          : diagramSave.isSaving
+            ? "Saving…"
             : "Save"}
         <KeyHint>Ctrl S</KeyHint>
       </Button>

@@ -44,7 +44,7 @@ export function DeleteAccountDialog({ displayName }: { displayName: string }) {
     <Section title="Danger zone">
       <p className="text-mute">
         Deleting your account permanently removes every diagram and layout you
-        own, along with your saved items. This can&apos;t be undone.
+        own, along with your bookmarks. This can&apos;t be undone.
       </p>
       <Button tone="danger" onClick={() => setOpen(true)}>
         Delete account

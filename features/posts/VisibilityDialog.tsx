@@ -47,34 +47,3 @@ export function VisibilityDialog({
     </ModalShell>
   );
 }
-
-export function ForkChoiceDialog({
-  kind,
-  onCancel,
-  onChooseDuplicate,
-  onChooseOriginal,
-}: {
-  kind: "diagram" | "layout";
-  onCancel: () => void;
-  onChooseDuplicate: () => void;
-  onChooseOriginal: () => void;
-}) {
-  return (
-    <ModalShell>
-      <h3 className="mb-2 text-[17px] font-semibold">
-        This {kind} was created by someone else
-      </h3>
-      <p className="mb-4 text-mute">
-        Save the original to keep it in sync with the author&apos;s future
-        changes, or save a duplicate to make your own independent copy.
-      </p>
-      <div className="flex flex-col gap-2">
-        <Button tone="primary" onClick={onChooseOriginal}>
-          Save the original
-        </Button>
-        <Button onClick={onChooseDuplicate}>Save as duplicate</Button>
-        <Button onClick={onCancel}>Cancel</Button>
-      </div>
-    </ModalShell>
-  );
-}

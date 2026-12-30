@@ -28,7 +28,7 @@ export function LayoutActions({
   return (
     <>
       <Button onClick={handleSave} disabled={busy || isSaved}>
-        {isSaved ? "Saved" : "Save"}
+        {isSaved ? "Bookmarked" : "Bookmark"}
       </Button>
       <ActionError message={error} />
     </>

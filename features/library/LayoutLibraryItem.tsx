@@ -7,7 +7,7 @@ import {
   removeSavedLayout,
   deleteLayout,
 } from "@/features/posts/actions";
-import { VisibilityDialog } from "@/features/posts/SaveDialog";
+import { VisibilityDialog } from "@/features/posts/VisibilityDialog";
 import { PostCard } from "@/features/browse/PostCard";
 import { ActionError } from "@/features/ui/ActionError";
 import { Button } from "@/features/ui/Button";
@@ -49,7 +49,7 @@ export function LayoutLibraryItem({
         ownerDisplayName={post.ownerDisplayName}
         isOfficial={post.isOfficial}
         createdAt={post.createdAt}
-        badges={[isOwned ? (isPublic ? "Public" : "Private") : "Saved"]}
+        badges={[isOwned ? (isPublic ? "Public" : "Private") : "Bookmarked"]}
         actions={
           <>
             {isOwned ? (
@@ -84,7 +84,7 @@ export function LayoutLibraryItem({
       />
       {showDuplicateDialog && (
         <VisibilityDialog
-          title="Save your duplicate layout"
+          title="Duplicate this layout"
           onCancel={() => setShowDuplicateDialog(false)}
           onConfirm={handleConfirmDuplicate}
         />

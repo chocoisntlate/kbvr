@@ -6,7 +6,7 @@ import { DiagramSchema, type Diagram } from "@/features/spec/diagramSchema";
 import { LayoutSchema, type Layout } from "@/features/spec/layoutSchema";
 import { formatIssues } from "@/features/spec/formatIssues";
 import { PostMeta } from "./types";
-import { VisibilityDialog, ForkChoiceDialog } from "./SaveDialog";
+import { VisibilityDialog } from "./VisibilityDialog";
 import {
   saveNewDiagram,
   updateDiagram,
@@ -33,8 +33,6 @@ type SavePostProps =
       onSaved: () => void;
     };
 
-type DialogStep = "visibility-new" | "fork-choice" | "visibility-fork" | null;
-
 export function useSavePost(
   props: SavePostProps,
   {
@@ -47,20 +45,21 @@ export function useSavePost(
   },
 ) {
   const { kind, meta, onMetaChange, onSaved } = props;
-  const { user } = useAuth();
-  const [step, setStep] = useState<DialogStep>(null);
+  const { user, loading } = useAuth();
+  const [isAskingVisibility, setIsAskingVisibility] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const isOwnedByMe = !!meta && !!user && meta.ownerId === user.id;
-  const alreadySavedReference =
-    !!meta && !!user && meta.ownerId !== user.id && meta.isSavedByMe;
+  // Not until it is known who is signed in, or it flashes on your own diagrams.
+  const isSomeoneElses = !!meta && !isOwnedByMe && (!!user || !loading);
 
   /** Runs one save, tracking its status and telling the user if it fails. */
   const save = async (
     write: () => Promise<PostMeta | void>,
     onDone?: () => void,
+    failure = `Couldn't save the ${kind}. Please try again.`,
   ) => {
-    setStep(null);
+    setIsAskingVisibility(false);
     setIsSaving(true);
     onError(null);
     try {
@@ -69,7 +68,7 @@ export function useSavePost(
       onDone?.();
     } catch (err) {
       console.error(err);
-      onError(`Couldn't save the ${kind}. Please try again.`);
+      onError(failure);
     } finally {
       setIsSaving(false);
     }
@@ -82,24 +81,22 @@ export function useSavePost(
       kind === "diagram" ? DiagramSchema : LayoutSchema
     ).safeParse(props.data);
     if (result.success) return save(write, onSaved);
-    setStep(null);
+    setIsAskingVisibility(false);
     onError(`Couldn't save the ${kind}: ${formatIssues(result.error)}`);
   };
 
   const handleClick = () => {
     if (!user) {
       onSignInNeeded();
-    } else if (kind === "layout" || !meta) {
-      setStep("visibility-new");
-    } else if (isOwnedByMe) {
+    } else if (kind === "diagram" && isOwnedByMe) {
       saveContent(() => updateDiagram(meta.id, props.data));
     } else {
-      setStep(alreadySavedReference ? "visibility-fork" : "fork-choice");
+      setIsAskingVisibility(true);
     }
   };
 
   // Also saves a duplicate: it sends what is on screen rather than copying the
-  // stored original, so edits made before choosing "Save as duplicate" are kept.
+  // stored original, so edits made before duplicating are kept.
   const handleConfirmNew = (isPublic: boolean) =>
     saveContent(() =>
       kind === "diagram"
@@ -107,41 +104,41 @@ export function useSavePost(
         : saveNewLayout(props.data, isPublic),
     );
 
-  const handleChooseOriginal = () => {
+  /** Adds the author's diagram to the library, without any edits made here. */
+  const handleBookmark = () => {
     if (!meta) return;
-    save(async () => {
-      await saveDiagramReference(meta.id);
-      return { ...meta, isSavedByMe: true };
-    });
+    if (!user) return onSignInNeeded();
+    save(
+      async () => {
+        await saveDiagramReference(meta.id);
+        return { ...meta, isSavedByMe: true };
+      },
+      undefined,
+      "Couldn't bookmark the diagram. Please try again.",
+    );
   };
 
-  const dialog =
-    step === "visibility-new" ? (
-      <VisibilityDialog
-        title={kind === "layout" ? "Publish this layout" : "Save this diagram"}
-        onCancel={() => setStep(null)}
-        onConfirm={handleConfirmNew}
-      />
-    ) : step === "fork-choice" ? (
-      <ForkChoiceDialog
-        kind={kind}
-        onCancel={() => setStep(null)}
-        onChooseDuplicate={() => setStep("visibility-fork")}
-        onChooseOriginal={handleChooseOriginal}
-      />
-    ) : step === "visibility-fork" ? (
-      <VisibilityDialog
-        title={`Save your duplicate ${kind}`}
-        onCancel={() => setStep(null)}
-        onConfirm={handleConfirmNew}
-      />
-    ) : null;
+  const dialog = isAskingVisibility && (
+    <VisibilityDialog
+      title={
+        kind === "layout"
+          ? "Publish this layout"
+          : isSomeoneElses
+            ? "Duplicate this diagram"
+            : "Save this diagram"
+      }
+      onCancel={() => setIsAskingVisibility(false)}
+      onConfirm={handleConfirmNew}
+    />
+  );
 
   return {
     isSaving,
-    /** The author's original is in the library already, so this makes a copy. */
-    isCopy: alreadySavedReference,
+    /** So it can be bookmarked, and saving makes a duplicate. */
+    isSomeoneElses,
+    isBookmarked: !!user && !!meta?.isSavedByMe,
     handleClick,
+    handleBookmark,
     dialog,
   };
 }
