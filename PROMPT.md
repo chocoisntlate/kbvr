@@ -38,6 +38,7 @@ ctrl-left meta-left alt-left space alt-right fn menu ctrl-right arrow-left arrow
 - Symbols: ` = grave, - = minus, = = equals, [ = bracket-left, ] = bracket-right, \ = backslash, ; = semicolon, ' = quote, , = comma, . = period, / = slash
 - Symbols typed with Shift need shift-left and the key they are on: ? = shift-left, slash. + = shift-left, equals. ! = shift-left, 1. But in "Ctrl +" for zooming in, + is just equals.
 - "Ctrl+T" means ctrl-left, t, without Shift. Only where case matters, as in Vim, does a lone capital "G" mean shift-left, g.
+- Mouse: mouse-left, mouse-right, mouse-middle, mouse-4, mouse-5, wheel-up and wheel-down are also allowed, though they are not in the list above.
 - If an ID named in these notes is missing from the list above, use the listed ID for the same key.
 
 ## Rules
@@ -49,7 +50,7 @@ ctrl-left meta-left alt-left space alt-right fn menu ctrl-right arrow-left arrow
 5. "modes" and "mode": leave both out unless the shortcuts depend on a mode, as in Vim. Every "mode" must be spelled exactly as in "modes". If a shortcut works in several modes, repeat it for each one.
 6. Alternatives ("Ctrl+C or Ctrl+Insert") and ranges ("Ctrl+1 to 9") become one shortcut per combination.
 7. Keys pressed one after another ("Ctrl+K, then Ctrl+S"): use only the first step as "keys", and start the description with the full sequence: "Ctrl+K, Ctrl+S: Open settings".
-8. Skip shortcuts that need a key without an ID, such as the mouse, numpad or media keys. Never make up an ID.
+8. Skip shortcuts that need a key without an ID, such as the numpad or media keys. Never make up an ID.
 9. Include every other shortcut I give you, and don't add your own. If I only name an app, use its default shortcuts that you are sure about, for Windows unless I say otherwise.
 10. Use no fields other than the ones in the example.
 
@@ -60,7 +61,7 @@ ctrl-left meta-left alt-left space alt-right fn menu ctrl-right arrow-left arrow
 
 ## Answer
 
-Give the complete JSON in one code block. It must be valid JSON: double quotes, no comments, no trailing commas, no "...", and \ written as \\ inside text. Before answering, check every ID against the list above. After the code block, list what you skipped and why, if anything. Write nothing else.
+Give the complete JSON in one code block. It must be valid JSON: double quotes, no comments, no trailing commas, no "...", and \ written as \\ inside text. Before answering, check every ID against the list and the mouse IDs above. After the code block, list what you skipped and why, if anything. Write nothing else.
 
 ## My input
 

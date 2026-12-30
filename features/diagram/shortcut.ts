@@ -1,5 +1,6 @@
 import { Shortcut, ShortcutSchema } from "../spec/diagramSchema";
 import { Layout } from "../spec/layoutSchema";
+import { MOUSE_KEYS } from "./mouseKeys";
 
 /** A shortcut as the text in the key panel's form. */
 export type EditableShortcut = {
@@ -15,19 +16,24 @@ export type ValidationResult =
   | { success: true; data: Shortcut }
   | { success: false; errors: FieldErrors };
 
-/** Key ID → label. */
+/** Key ID → label, for the keys that a diagram can use. */
 export type KeyLabels = Map<string, string>;
 
 const MAX_KEYS = 5;
 
 export function getKeyLabels(layout: Layout): KeyLabels {
-  return new Map(
+  const labels: KeyLabels = new Map(
     layout.rows.flat().flatMap(({ id, label }) => (id ? [[id, label]] : [])),
   );
+  for (const { id, label } of MOUSE_KEYS) {
+    if (!labels.has(id)) labels.set(id, label);
+  }
+  return labels;
 }
 
+/** The layout's own keys, without the mouse keys. */
 export function getValidKeyIds(layout: Layout): Set<string> {
-  return new Set(getKeyLabels(layout).keys());
+  return new Set(layout.rows.flat().flatMap(({ id }) => id ?? []));
 }
 
 export function getDisplayKey(shortcut: Shortcut): string {
