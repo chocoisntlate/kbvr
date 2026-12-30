@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { INTRODUCTION_DIAGRAM } from "@/examples/default.diagram";
 import { Keyboard } from "@/features/keyboard/Keyboard";
@@ -55,37 +54,19 @@ export function LandingPage() {
 
       <div className="grid flex-1 content-start gap-x-12 gap-y-7 rounded bg-panel px-4 py-5 sm:px-7 xl:grid-cols-2">
         <section>
-          <h2 className="text-[17px] font-semibold">How it works</h2>
-          <dl className="mt-1 flex max-w-[65ch] flex-col gap-3">
-            <Idea title="A diagram is a set of keybinds">
-              It says which keys do what in an app, a game or anything else. A
-              keybind can be one key or a combination like Ctrl + Shift + T, and
-              it can belong to a mode, like Normal and Insert in Vim.
-            </Idea>
-            <Idea title="A layout is a keyboard">
-              It says which keys there are, where they sit, how wide they are
-              and what is printed on them.
-            </Idea>
-            <Idea title="A diagram is shown on a layout">
-              The two are separate, so the same keybinds can be shown on
-              different keyboards. A diagram can include the layouts it is meant
-              for, and opens on the first one. Without any, it opens on a
-              standard QWERTY keyboard.
-            </Idea>
-            <Idea title="Keys show what you can press next">
-              A keyboard has room for only so much text, so each key shows what
-              it does together with the keys you are holding. Hold Ctrl, and you
-              see the Ctrl shortcuts.
-            </Idea>
-            <Idea title="Everything is a JSON file">
-              You can export a diagram, change it in any editor and import it
-              again. You can also{" "}
-              <Link href="/ai" className="font-medium text-accent underline">
-                have an AI write one
-              </Link>{" "}
-              from a list, a config file or a screenshot.
-            </Idea>
-          </dl>
+          <h2 className="text-[17px] font-semibold">What&apos;s a diagram?</h2>
+          <p className="mt-1 max-w-[65ch]">
+            A set of keybinds, together with the keyboard layouts to show them
+            on. If a diagram has no layout, kbvr shows it on QWERTY US 80%.
+          </p>
+          <p className="mt-2 max-w-[65ch]">
+            It&apos;s all one JSON file that you can import and export. You can
+            build it in the editor or{" "}
+            <Link href="/ai" className="font-medium text-accent underline">
+              have an AI write it
+            </Link>
+            .
+          </p>
         </section>
 
         <section>
@@ -101,15 +82,6 @@ export function LandingPage() {
         </section>
       </div>
     </>
-  );
-}
-
-function Idea({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt className="font-semibold">{title}</dt>
-      <dd>{children}</dd>
-    </div>
   );
 }
 
