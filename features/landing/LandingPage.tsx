@@ -1,7 +1,6 @@
-import { Suspense } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { INTRODUCTION_DIAGRAM } from "@/examples/default.diagram";
-import { FeaturedDiagrams } from "@/features/landing/FeaturedDiagrams";
 import { Keyboard } from "@/features/keyboard/Keyboard";
 import { KeyboardContextProvider } from "@/features/keyboard/KeyboardContext";
 import { buttonClasses } from "@/features/ui/buttonClasses";
@@ -27,13 +26,16 @@ export function LandingPage() {
             View and build a visual reference for your keybinds.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="max-w-[34ch] text-mute">
-            Explore the introduction diagram to learn more and try every
-            feature.
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <p className="mr-2 max-w-[34ch] text-mute">
+            Take the tour in the intro diagram, or look at what others have
+            made.
           </p>
           <Link href="/editor" className={buttonClasses({ tone: "primary" })}>
             Intro Diagram
+          </Link>
+          <Link href="/browse" className={buttonClasses()}>
+            Browse
           </Link>
         </div>
       </section>
@@ -53,17 +55,37 @@ export function LandingPage() {
 
       <div className="grid flex-1 content-start gap-x-12 gap-y-7 rounded bg-panel px-4 py-5 sm:px-7 xl:grid-cols-2">
         <section>
-          <h2 className="text-[17px] font-semibold">Terminology</h2>
-          <p className="mt-1 max-w-[65ch]">
-            <b>Diagrams</b> define a collection of keyboard shortcuts, and can
-            include the layouts to show them on. It is simply a JSON file that
-            can be imported and exported.
-          </p>
-          <p className="mt-2 max-w-[65ch]">
-            <b>Layouts</b> define a physical structure of the keyboard as keys
-            arranged in rows. A diagram opens on its first layout, or on a
-            standard QWERTY keyboard if it has none.
-          </p>
+          <h2 className="text-[17px] font-semibold">How it works</h2>
+          <dl className="mt-1 flex max-w-[65ch] flex-col gap-3">
+            <Idea title="A diagram is a set of keybinds">
+              It says which keys do what in an app, a game or anything else. A
+              keybind can be one key or a combination like Ctrl + Shift + T, and
+              it can belong to a mode, like Normal and Insert in Vim.
+            </Idea>
+            <Idea title="A layout is a keyboard">
+              It says which keys there are, where they sit, how wide they are
+              and what is printed on them.
+            </Idea>
+            <Idea title="A diagram is shown on a layout">
+              The two are separate, so the same keybinds can be shown on
+              different keyboards. A diagram can include the layouts it is meant
+              for, and opens on the first one. Without any, it opens on a
+              standard QWERTY keyboard.
+            </Idea>
+            <Idea title="Keys show what you can press next">
+              A keyboard has room for only so much text, so each key shows what
+              it does together with the keys you are holding. Hold Ctrl, and you
+              see the Ctrl shortcuts.
+            </Idea>
+            <Idea title="Everything is a JSON file">
+              You can export a diagram, change it in any editor and import it
+              again. You can also{" "}
+              <Link href="/ai" className="font-medium text-accent underline">
+                have an AI write one
+              </Link>{" "}
+              from a list, a config file or a screenshot.
+            </Idea>
+          </dl>
         </section>
 
         <section>
@@ -77,16 +99,17 @@ export function LandingPage() {
             good idea and helps me decide.
           </p>
         </section>
-
-        <section className="xl:col-span-2">
-          <h2 className="text-[17px] font-semibold">Featured Diagrams</h2>
-          <p className="text-mute">Diagrams from the community</p>
-          <Suspense fallback={<p className="mt-2 text-mute">Loading…</p>}>
-            <FeaturedDiagrams />
-          </Suspense>
-        </section>
       </div>
     </>
+  );
+}
+
+function Idea({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="font-semibold">{title}</dt>
+      <dd>{children}</dd>
+    </div>
   );
 }
 

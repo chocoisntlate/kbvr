@@ -5,6 +5,101 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
   description: "Start by hovering over the number keys!",
   shortcuts: [
     {
+      keys: ["1"],
+      description: [
+        "👋 Hello! Welcome to the introduction diagram. Go through the number keys from left to right for a tour.",
+      ],
+    },
+    {
+      keys: ["2"],
+      description: [
+        'ℹ️ "Diagrams" are groups of related keybinds that are displayed on a keyboard "Layout".',
+      ],
+    },
+    {
+      keys: ["3"],
+      description: [
+        "❓ Shortcuts display their descriptions when they are within one key press of completion.",
+      ],
+    },
+    {
+      keys: ["4"],
+      description: [
+        "↙️ Try clicking the bottom-left 'Ctrl' key to review common Google Chrome shortcuts inside this diagram. Click it again to let go.",
+      ],
+    },
+    {
+      keys: ["5"],
+      description: [
+        "👓 kbvr also has its own set of shortcuts, and they are already visible on this diagram. Try them and see if they work.",
+      ],
+    },
+    {
+      keys: ["6"],
+      description: [
+        "🗨️ To explore a diagram, point at the shortcuts in the list below the keyboard, or search them. Click one to hold its keys.",
+      ],
+    },
+    {
+      keys: ["7"],
+      description: [
+        "✏️ Click any key to see, edit and add its keybinds in the panel on the right. Edits show right away, but are only kept once you save.",
+      ],
+    },
+    {
+      keys: ["8"],
+      description: [
+        "⌨️ Use the Layout menu above the keyboard to show a diagram on another keyboard. You can add several layouts, change them and pick which one opens first.",
+      ],
+    },
+    {
+      keys: ["9"],
+      description: [
+        "🔖 On someone else's diagram, Bookmark adds it to your library, and Save a copy makes your own version to edit.",
+      ],
+    },
+    {
+      keys: ["0"],
+      description: [
+        "🗂️ Diagrams for apps like Vim can have modes. They get tabs above the keyboard: press 1 to 9 to pick one, or 0 to see them all.",
+      ],
+    },
+    {
+      keys: ["minus"],
+      description: [
+        "📦 A diagram is one JSON file, including its layouts. Import and export it with the buttons at the top, or edit it right here in the JSON editor.",
+      ],
+    },
+    {
+      keys: ["equals"],
+      description: [
+        "🤖 Don't want to type it all in? The home page links to a prompt that lets any AI turn a list, a config file or a screenshot into a diagram.",
+      ],
+    },
+    {
+      keys: ["mouse-4"],
+      description: [
+        "🖱️ Mouse buttons and the wheel can have keybinds too. This row only shows up in diagrams that use it.",
+      ],
+    },
+    { keys: ["esc"], description: ["Reset the held keys"] },
+    { keys: ["s"], description: ["Jump to the shortcut search"] },
+    {
+      keys: ["arrow-down"],
+      description: [
+        "In the search: go through the results. The other arrow keys work too",
+      ],
+    },
+    {
+      keys: ["enter"],
+      description: ["In the search: hold the keys of the picked result"],
+    },
+    { keys: ["a"], description: ["Add a keybind to the selected key"] },
+    { keys: ["e"], description: ["Edit the open keybind"] },
+    { keys: ["j"], description: ["Show or hide the JSON editor"] },
+    { keys: ["ctrl-left"], description: ["🎯 Click me"] },
+    { keys: ["ctrl-left", "shift-left"], description: ["🎯 Click me"] },
+    {
       keys: ["ctrl-left", "w"],
       description: ["Close Tab"],
     },
@@ -34,7 +129,8 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
     },
     {
       keys: ["ctrl-left", "s"],
-      description: ["Save"],
+      // Two actions, to show what that looks like.
+      description: ["Save page", "In kbvr: save the diagram"],
     },
     {
       keys: ["ctrl-left", "a"],
@@ -91,68 +187,6 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
     {
       keys: ["ctrl-left", "shift-left", "i"],
       description: ["DevTools"],
-    },
-    {
-      keys: ["esc"],
-      description: ["Reset the held keys"],
-    },
-    {
-      keys: ["s"],
-      description: ["Jump to the shortcut search"],
-    },
-    {
-      keys: ["j"],
-      description: ["Show or hide the JSON editor"],
-    },
-    {
-      keys: ["a"],
-      description: ["Add a keybind to the selected key"],
-    },
-    {
-      keys: ["e"],
-      description: ["Edit the open keybind"],
-    },
-    {
-      keys: ["ctrl-left"],
-      description: ["🎯 Click me"],
-    },
-    {
-      keys: ["1"],
-      description: ["👋 Hello! Welcome to the introduction diagram."],
-    },
-    {
-      keys: ["ctrl-left", "shift-left"],
-      description: ["🎯 Click me"],
-    },
-    {
-      keys: ["3"],
-      description: [
-        "❓ Shortcuts display their descriptions when they are within one key press of completion",
-      ],
-    },
-    {
-      keys: ["4"],
-      description: [
-        "↙️ Try clicking the bottom-left 'Ctrl' key to review common Google Chrome shortcuts inside this diagram",
-      ],
-    },
-    {
-      keys: ["2"],
-      description: [
-        'ℹ️ "Diagrams" are groups of related key-binds that are displayed on a keyboard "Layout". A diagram can include its own layouts: pick or add one in the Layout menu above the keyboard.',
-      ],
-    },
-    {
-      keys: ["5"],
-      description: [
-        "👓 kbvr also has its own set of shortcuts, and they are already visible on this diagram. Try them and see if they work.",
-      ],
-    },
-    {
-      keys: ["6"],
-      description: [
-        "🗨️ To explore a diagram, point at the shortcuts in the list below the keyboard. Click any key to see and edit its keybinds in the panel on the right.",
-      ],
     },
   ],
 };

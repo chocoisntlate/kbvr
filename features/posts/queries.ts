@@ -513,7 +513,7 @@ export async function getPublicDiagramUrlData(): Promise<
 }
 
 /*
- * Landing-page featured cards. One query for all ids, list columns only, on
+ * Featured cards on Browse. One query for all ids, list columns only, on
  * the public client — the previous getDiagramById() per id pulled each post's
  * full `data` jsonb plus a saved-check the cards never read.
  */

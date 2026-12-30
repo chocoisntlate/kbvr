@@ -23,7 +23,6 @@ function isOfficialAccount(user: AuthUser): boolean {
 }
 
 function revalidatePostPages() {
-  revalidatePath("/");
   revalidatePath("/browse");
   revalidatePath("/library");
 }

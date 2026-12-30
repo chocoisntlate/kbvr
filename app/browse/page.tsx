@@ -7,8 +7,10 @@ import {
 } from "@/features/posts/readActions";
 import { BrowseSearchInput } from "@/features/browse/BrowseSearchInput";
 import { RefreshButton } from "@/features/ui/RefreshButton";
+import { FeaturedDiagrams } from "@/features/browse/FeaturedDiagrams";
 import { BrowseResultsList } from "@/features/browse/BrowseResultsList";
 import { buttonClasses } from "@/features/ui/buttonClasses";
+import { Section } from "@/features/ui/Section";
 import { PageMain } from "@/features/ui/PageMain";
 import type { Metadata } from "next";
 
@@ -55,7 +57,16 @@ export default async function BrowsePage({
         key={`${activeType}:${q}`}
         fallback={<p className="text-mute">Loading…</p>}
       >
-        <BrowseResults activeType={activeType} q={q} />
+        {activeType === "diagram" && !q ? (
+          <>
+            <FeaturedDiagrams />
+            <Section title="Newest">
+              <BrowseResults activeType={activeType} q={q} />
+            </Section>
+          </>
+        ) : (
+          <BrowseResults activeType={activeType} q={q} />
+        )}
       </Suspense>
     </PageMain>
   );

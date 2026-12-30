@@ -1,6 +1,6 @@
 /*
- * Curated diagram ids shown in the landing page's "Featured Diagrams"
- * section, in display order. To add one: open it from /browse
+ * Curated diagram ids shown in the "Featured" section of Browse, in display
+ * order. To add one: open it from /browse
  * and copy the id from the resulting /editor?diagram={id} URL.
  */
 export const FEATURED_DIAGRAM_IDS: string[] = [
