@@ -92,26 +92,32 @@ export function ShortcutList() {
       aria-label="Shortcuts"
       className="flex flex-col gap-2 rounded bg-panel px-3.5 py-3 lg:min-h-60 lg:flex-1"
     >
-      <input
-        ref={inputRef}
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          preview(null);
-        }}
-        onKeyDown={handleKeyDown}
-        onBlur={() => preview(null)}
-        role="combobox"
-        aria-expanded
-        aria-controls="shortcut-list"
-        aria-activedescendant={
-          activeIndex === -1 ? undefined : `shortcut-${activeIndex}`
-        }
-        aria-label="Search shortcuts"
-        autoComplete="off"
-        placeholder="Search shortcuts (S)"
-        className="w-full rounded bg-soft px-2.5 py-1.5 placeholder:text-mute"
-      />
+      <div className="flex items-center gap-3">
+        <input
+          ref={inputRef}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            preview(null);
+          }}
+          onKeyDown={handleKeyDown}
+          onBlur={() => preview(null)}
+          role="combobox"
+          aria-expanded
+          aria-controls="shortcut-list"
+          aria-activedescendant={
+            activeIndex === -1 ? undefined : `shortcut-${activeIndex}`
+          }
+          aria-label="Search shortcuts"
+          autoComplete="off"
+          placeholder="Search shortcuts (S)"
+          className="min-w-0 flex-1 rounded bg-soft px-2.5 py-1.5 placeholder:text-mute"
+        />
+        <span role="status" className="text-mute">
+          {groups.length} {query.trim() ? "result" : "shortcut"}
+          {groups.length !== 1 && "s"}
+        </span>
+      </div>
 
       {groups.length === 0 && (
         <p className="px-1.5 text-mute">

@@ -8,6 +8,7 @@ export type PostMeta = {
   isPublic: boolean;
   isSavedByMe: boolean;
   isOfficial: boolean;
+  updatedAt: string;
 };
 
 export type DiagramPost = {

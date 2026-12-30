@@ -5,22 +5,23 @@ import { useRouter } from "next/navigation";
 import { useSaveDiagram } from "@/features/posts/useSaveDiagram";
 import { Button } from "@/features/ui/Button";
 import { KeyHint } from "@/features/ui/KeyHint";
-import { isSameDiagram } from "../diagram/isSameDiagram";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 import type { AskFirst } from "./useUnsavedChangesGuard";
 
 /** Saves your own diagram, or bookmarks or copies someone else's. */
 export function SaveButton({
+  isEdited,
   askFirst,
   onSaveError,
 }: {
+  /** Whether the diagram has unsaved changes. */
+  isEdited: boolean;
   askFirst: AskFirst;
   onSaveError: (message: string | null) => void;
 }) {
   const router = useRouter();
   const {
     keyDiagram,
-    savedDiagram,
     setSavedDiagram,
     currentDiagramMeta,
     setCurrentDiagramMeta,
@@ -60,15 +61,14 @@ export function SaveButton({
   return (
     <div ref={ref} className="flex gap-1.5">
       {/* A bookmark wouldn't keep the edits. */}
-      {diagramSave.isSomeoneElses &&
-        isSameDiagram(keyDiagram, savedDiagram) && (
-          <Button
-            onClick={diagramSave.handleBookmark}
-            disabled={diagramSave.isSaving || diagramSave.isBookmarked}
-          >
-            {diagramSave.isBookmarked ? "Bookmarked" : "Bookmark"}
-          </Button>
-        )}
+      {diagramSave.isSomeoneElses && !isEdited && (
+        <Button
+          onClick={diagramSave.handleBookmark}
+          disabled={diagramSave.isSaving || diagramSave.isBookmarked}
+        >
+          {diagramSave.isBookmarked ? "Bookmarked" : "Bookmark"}
+        </Button>
+      )}
       <Button
         tone="primary"
         onClick={diagramSave.handleClick}

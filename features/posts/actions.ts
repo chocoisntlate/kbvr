@@ -54,7 +54,7 @@ async function insertPost<T>(
       forked_from_id: forkedFromId,
       ...(isOfficial && { is_official: true }),
     })
-    .select("id, owner_display_name")
+    .select("id, owner_display_name, updated_at")
     .single();
   if (error) throw error;
 
@@ -66,6 +66,7 @@ async function insertPost<T>(
     isPublic,
     isSavedByMe: false,
     isOfficial,
+    updatedAt: row.updated_at,
   };
 }
 
@@ -74,13 +75,14 @@ async function updatePost<T>(
   schema: z.ZodType<T>,
   id: string,
   data: T,
-): Promise<void> {
+): Promise<string> {
   const { supabase, user } = await requireUser();
   const parsed = schema.parse(data);
+  const updatedAt = new Date().toISOString();
 
   const { data: updated, error } = await supabase
     .from(table)
-    .update({ data: parsed, updated_at: new Date().toISOString() })
+    .update({ data: parsed, updated_at: updatedAt })
     .eq("id", id)
     .eq("owner_id", user.id)
     .select("id");
@@ -92,6 +94,7 @@ async function updatePost<T>(
   }
 
   revalidatePostPages();
+  return updatedAt;
 }
 
 async function duplicatePost<T>(
@@ -189,7 +192,11 @@ export async function saveNewDiagram(
   return insertPost("diagrams", DiagramSchema, data, isPublic, forkedFromId);
 }
 
-export async function updateDiagram(id: string, data: Diagram): Promise<void> {
+/** Returns when the diagram was updated. */
+export async function updateDiagram(
+  id: string,
+  data: Diagram,
+): Promise<string> {
   return updatePost("diagrams", DiagramSchema, id, data);
 }
 

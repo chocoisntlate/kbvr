@@ -102,6 +102,7 @@ async function EditorContent({
       isPublic: result.post.isPublic,
       isOfficial: result.post.isOfficial,
       isSavedByMe: result.isSavedByMe,
+      updatedAt: result.post.updatedAt,
     };
   }
 

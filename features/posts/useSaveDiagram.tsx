@@ -36,7 +36,7 @@ export function useSaveDiagram(
 
   /** Runs one save, tracking its status and telling the user if it fails. */
   const save = async (
-    write: () => Promise<PostMeta | void>,
+    write: () => Promise<PostMeta>,
     onDone?: () => void,
     failure = "Couldn't save the diagram. Please try again.",
   ) => {
@@ -44,8 +44,7 @@ export function useSaveDiagram(
     setIsSaving(true);
     onError(null);
     try {
-      const nextMeta = await write();
-      if (nextMeta) onMetaChange(nextMeta);
+      onMetaChange(await write());
       onDone?.();
     } catch (err) {
       console.error(err);
@@ -56,7 +55,7 @@ export function useSaveDiagram(
   };
 
   /** Like save(), for writes that send what is on screen. */
-  const saveContent = (write: () => Promise<PostMeta | void>) => {
+  const saveContent = (write: () => Promise<PostMeta>) => {
     // The server checks too, but production hides its error messages.
     const result = DiagramSchema.safeParse(diagram);
     if (result.success) return save(write, onSaved);
@@ -68,7 +67,10 @@ export function useSaveDiagram(
     if (!user) {
       onSignInNeeded();
     } else if (isOwnedByMe) {
-      saveContent(() => updateDiagram(meta.id, diagram));
+      saveContent(async () => ({
+        ...meta,
+        updatedAt: await updateDiagram(meta.id, diagram),
+      }));
     } else {
       setIsAskingVisibility(true);
     }
