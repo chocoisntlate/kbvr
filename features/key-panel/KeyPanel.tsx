@@ -54,6 +54,13 @@ export function KeyPanel() {
     ? undefined
     : (matching.find(({ index }) => index === chosenIndex) ?? matching[0]);
 
+  // The shortest combinations first, and those with the same keys together.
+  const sortId = ({ shortcut: { keys } }: { shortcut: Shortcut }) =>
+    `${keys.length} ${[...keys].sort().join(" ")}`;
+  const sortedKeybinds = ownKeybinds.toSorted((a, b) =>
+    sortId(a).localeCompare(sortId(b)),
+  );
+
   const show = (keys: string[], index: number) => {
     setChosenIndex(index);
     setPressedKeys(new Set(keys));
@@ -170,7 +177,7 @@ export function KeyPanel() {
                 All keybinds on {labels.get(selectedKey) ?? selectedKey}
               </h3>
               <div className="-mx-2 mt-1 flex flex-col gap-1">
-                {ownKeybinds.map(({ shortcut, index }) => (
+                {sortedKeybinds.map(({ shortcut, index }) => (
                   <button
                     key={index}
                     type="button"
