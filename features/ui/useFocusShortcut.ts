@@ -4,16 +4,9 @@ import { useEffect } from "react";
 import type { RefObject } from "react";
 import { isTypingTarget } from "./isTypingTarget";
 
-export function useFocusShortcut(
-  inputRef: RefObject<HTMLInputElement | null>,
-  options?: { key?: string; enabled?: boolean },
-) {
-  const key = options?.key ?? "s";
-  const enabled = options?.enabled ?? true;
-
+/** Pressing S jumps to the page's search box, and Escape leaves it. */
+export function useFocusShortcut(inputRef: RefObject<HTMLInputElement | null>) {
   useEffect(() => {
-    if (!enabled) return;
-
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         if (document.activeElement === inputRef.current) {
@@ -23,7 +16,7 @@ export function useFocusShortcut(
       }
 
       if (
-        e.key.toLowerCase() === key &&
+        e.key.toLowerCase() === "s" &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey &&
@@ -36,5 +29,5 @@ export function useFocusShortcut(
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [inputRef, key, enabled]);
+  }, [inputRef]);
 }

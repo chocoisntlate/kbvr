@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 export type DropdownItem<T> = {
   label: string;
@@ -16,7 +16,6 @@ export function Dropdown<T>({
   highlightedIndex,
   onHighlightChange,
   triggerRef,
-  renderBadge,
 }: {
   items: DropdownItem<T>[];
   value: T;
@@ -26,7 +25,6 @@ export function Dropdown<T>({
   highlightedIndex: number;
   onHighlightChange: (index: number) => void;
   triggerRef?: RefObject<HTMLElement | null>;
-  renderBadge?: (index: number) => ReactNode;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -50,7 +48,7 @@ export function Dropdown<T>({
     <div
       ref={menuRef}
       role="listbox"
-      className="absolute left-0 top-full z-20 mt-1 flex min-w-full flex-col gap-0.5 rounded-md border border-neutral-300 bg-white p-1 dark:border-neutral-700 dark:bg-neutral-800"
+      className="absolute right-0 top-full z-20 mt-1 flex min-w-full flex-col rounded bg-selected p-1 text-selected-ink"
     >
       {items.map((item, index) => (
         <button
@@ -62,14 +60,11 @@ export function Dropdown<T>({
             onOpenChange(false);
           }}
           onMouseEnter={() => onHighlightChange(index)}
-          className={`flex items-center justify-between gap-4 whitespace-nowrap rounded border border-transparent px-2 py-1 text-left text-xs outline-none focus-visible:border-teal-500 dark:focus-visible:border-teal-400 ${
-            index === highlightedIndex ? "bg-teal-50 dark:bg-teal-950/40" : ""
+          className={`flex items-center justify-between gap-4 whitespace-nowrap rounded px-2.5 py-1.5 text-left ${
+            index === highlightedIndex ? "bg-accent text-accent-ink" : ""
           } ${value === item.value ? "font-semibold" : ""}`}
         >
           <span>{item.label}</span>
-          {renderBadge && (
-            <span className="text-[10px] opacity-50">{renderBadge(index)}</span>
-          )}
         </button>
       ))}
     </div>

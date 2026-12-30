@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import ButtonsBar from "@/features/display/ButtonsBar";
-import { KeyboardPanel } from "@/features/display/InfoDisplay";
+import { EditorHeader } from "@/features/display/EditorHeader";
 import SpecEditor from "@/features/display/SpecEditor";
 import { Keyboard } from "@/features/keyboard/Keyboard";
+import { ModeTabs } from "@/features/keyboard/ModeTabs";
 import { EditorSession } from "@/features/keyboard/EditorSession";
 import SearchBar from "@/features/search/SearchBar";
 import { getDiagramById, getDefaultLayout } from "@/features/posts/queries";
@@ -43,12 +43,10 @@ export default function EditorPage({
   searchParams: Promise<{ diagram?: string; new?: string }>;
 }) {
   return (
-    <main className="px-4 lg:px-8 xl:px-12 2xl:px-16 py-2 flex flex-col items-center gap-4 min-h-full rounded bg-panel">
+    <main className="flex min-h-full flex-col gap-2">
       <Suspense
         fallback={
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            Loading…
-          </p>
+          <p className="rounded bg-panel px-3.5 py-3 text-mute">Loading…</p>
         }
       >
         <EditorContent searchParams={searchParams} />
@@ -112,17 +110,16 @@ async function EditorContent({
       initialLayout={initialLayout}
       initialLayoutMeta={initialLayoutMeta}
     >
-      <KeyboardPanel />
-      <div className="flex flex-col gap-2 w-full max-w-[1600px]">
-        <ButtonsBar />
-        <div className="flex flex-col lg:flex-row items-stretch gap-4 w-full">
-          <div className="hidden min-w-0 flex-1 lg:block">
-            <Keyboard />
-          </div>
-          <SearchBar />
-        </div>
-        <SpecEditor />
-      </div>
+      <EditorHeader />
+      <section
+        aria-label="Keyboard"
+        className="hidden rounded bg-panel p-3 lg:block"
+      >
+        <ModeTabs />
+        <Keyboard />
+      </section>
+      <SearchBar />
+      <SpecEditor />
     </EditorSession>
   );
 }

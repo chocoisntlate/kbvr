@@ -45,6 +45,8 @@
   --default-transition-duration: 100ms;
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
 
+  --font-condensed: var(--font-plex-condensed), var(--font-sans);
+
   --color-page: var(--page);
   --color-panel: var(--panel);
   --color-ink: var(--ink);

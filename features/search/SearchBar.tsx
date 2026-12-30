@@ -28,13 +28,7 @@ function highlightMatch(description: string, trimmedQuery: string) {
 
 export default function SearchBar() {
   const { keyDiagram, keyLayout } = useKeyboardContent();
-  const {
-    isInspectMode,
-    isSearchVisible,
-    keyboardHeight,
-    activeMode,
-    setEditingKey,
-  } = useKeyboardUI();
+  const { isInspectMode, activeMode, setEditingKey } = useKeyboardUI();
   const { pressedKeys, setPressedKeys } = usePressedKeys();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -109,7 +103,7 @@ export default function SearchBar() {
     setIsFocused(false);
   }, [revertPreview, clearSearch]);
 
-  useFocusShortcut(inputRef, { enabled: isSearchVisible });
+  useFocusShortcut(inputRef);
 
   // a new search invalidates whatever was being previewed from the old list;
   // deliberately only reacts to query, not activeIndex/revertPreview,
@@ -122,8 +116,6 @@ export default function SearchBar() {
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (!isSearchVisible) return;
-
       if (document.activeElement === inputRef.current && results.length > 0) {
         if (e.key === "ArrowDown") {
           e.preventDefault();
@@ -154,22 +146,10 @@ export default function SearchBar() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [
-    isInspectMode,
-    isSearchVisible,
-    results,
-    activeIndex,
-    previewResult,
-    selectResult,
-  ]);
-
-  if (!isSearchVisible) return null;
+  }, [isInspectMode, results, activeIndex, previewResult, selectResult]);
 
   return (
-    <div
-      className="flex min-h-0 w-full lg:w-64 xl:w-80 2xl:w-[25rem] flex-col gap-1"
-      style={{ height: keyboardHeight ?? undefined }}
-    >
+    <div className="flex max-h-96 flex-col gap-1 rounded bg-panel px-3.5 py-3">
       <input
         ref={inputRef}
         value={query}
@@ -180,8 +160,9 @@ export default function SearchBar() {
           e.target.select();
         }}
         onBlur={revertToBaseline}
-        placeholder="Search shortcuts... (press s to focus)"
-        className="w-full rounded-md border border-neutral-300 px-2 py-1 text-xs focus:outline-none focus:border-teal-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:focus:border-teal-400"
+        aria-label="Search shortcuts"
+        placeholder="Search shortcuts (S)"
+        className="w-full rounded bg-soft px-2.5 py-1.5 placeholder:text-mute"
       />
 
       {isFocused && results.length > 0 && (

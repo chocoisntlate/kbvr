@@ -77,6 +77,7 @@ export function SaveMenuButton({
     <div className="relative">
       <Button
         ref={triggerRef}
+        tone="primary"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
