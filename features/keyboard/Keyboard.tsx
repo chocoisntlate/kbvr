@@ -9,7 +9,6 @@ import {
   usePressedKeys,
 } from "./KeyboardContext";
 import { getMatchingShortcuts } from "./matchShortcuts";
-import { getMouseRow } from "../diagram/mouseKeys";
 import { getDisplayKey } from "../diagram/shortcut";
 
 // Keys grow and shrink with the room the keyboard gets, down to a size that is
@@ -24,13 +23,14 @@ export function Keyboard() {
   const shownKeys = previewKeys ?? pressedKeys;
   const selectedKey = [...shownKeys].at(-1);
 
-  const mouseRow = getMouseRow(keyDiagram, keyLayout, shownKeys);
-  const rows =
-    mouseRow.length > 0 ? [...keyLayout.rows, mouseRow] : keyLayout.rows;
-  const columns = Math.max(
-    ...rows.map((row) =>
-      row.reduce((sum, key) => sum + (key.widthScale ?? 1), 0),
-    ),
+  const columns = useMemo(
+    () =>
+      Math.max(
+        ...keyLayout.rows.map((row) =>
+          row.reduce((sum, key) => sum + (key.widthScale ?? 1), 0),
+        ),
+      ),
+    [keyLayout],
   );
 
   const shortcutsByKey = useMemo(() => {
@@ -64,11 +64,8 @@ export function Keyboard() {
           } as CSSProperties
         }
       >
-        {rows.map((row, rowIndex) => (
-          <div
-            key={rowIndex}
-            className={`flex gap-(--gap) ${row === mouseRow ? "mt-2" : ""}`}
-          >
+        {keyLayout.rows.map((row, rowIndex) => (
+          <div key={rowIndex} className="flex gap-(--gap)">
             {row.map(({ id, label, widthScale = 1 }, keyIndex) =>
               id === null ? (
                 <div

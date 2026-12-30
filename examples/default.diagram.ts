@@ -1,8 +1,10 @@
 import { Diagram } from "@/features/spec/diagramSchema";
+import mouseLayout from "./us-qwerty-80-mouse.json";
 
 export const INTRODUCTION_DIAGRAM: Diagram = {
   name: "Introduction Diagram",
   description: "Start by hovering over the number keys!",
+  layouts: [mouseLayout],
   shortcuts: [
     {
       keys: ["1"],
@@ -79,7 +81,7 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
     {
       keys: ["mouse-4"],
       description: [
-        "🖱️ Mouse buttons and the wheel can have keybinds too. This row only shows up in diagrams that use it.",
+        "🖱️ Mouse buttons and the wheel can have keybinds too. They are keys of this diagram's layout, like all the others.",
       ],
     },
     { keys: ["esc"], description: ["Reset the held keys"] },

@@ -62,8 +62,6 @@ It is represented as a JSON object with the following structure.
 
 The physical key a description renders on is not stored — it's inferred as the last element of `keys`.
 
-Mouse keys work on every layout: `mouse-left`, `mouse-right`, `mouse-middle`, `mouse-4`, `mouse-5`, `wheel-up` and `wheel-down`. They show below the keyboard once a diagram uses one.
-
 ## Layout
 
 A **Layout** defines the physical structure of a keyboard.  
