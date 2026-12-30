@@ -3,7 +3,7 @@
 import { useRef, type RefObject } from "react";
 import { MenuButton } from "@/features/ui/MenuButton";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
-import { DiagramSchema, MAX_LAYOUTS } from "../spec/diagramSchema";
+import { DiagramSchema } from "../spec/diagramSchema";
 import { LayoutSchema } from "../spec/layoutSchema";
 import { importJsonFile } from "./importExportUtil";
 import type { AskFirst } from "./useUnsavedChangesGuard";
@@ -17,7 +17,6 @@ export function ImportMenuButton({
   onImportError: (message: string | null) => void;
 }) {
   const {
-    keyDiagram,
     setKeyDiagram,
     setSavedDiagram,
     setCurrentDiagramMeta,
@@ -71,16 +70,7 @@ export function ImportMenuButton({
             file,
             kind: "layout",
             schema: LayoutSchema,
-            onLoad: (data) => {
-              if ((keyDiagram.layouts?.length ?? 0) >= MAX_LAYOUTS) {
-                onImportError(
-                  `A diagram can have at most ${MAX_LAYOUTS} layouts.`,
-                );
-                return;
-              }
-              addLayout(data);
-              onImportError(null);
-            },
+            onLoad: (data) => onImportError(addLayout(data)),
             onError: onImportError,
           })
         }

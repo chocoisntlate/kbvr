@@ -24,7 +24,8 @@ export function AddLayoutDialog({
   onAdd,
 }: {
   onCancel: () => void;
-  onAdd: (layout: Layout) => void;
+  /** Returns why the layout can't be added, or null if it was. */
+  onAdd: (layout: Layout) => string | null;
 }) {
   const { user } = useAuth();
   const isSignedIn = !!user;
@@ -73,9 +74,12 @@ export function AddLayoutDialog({
     setIsAdding(true);
     setError(null);
     const layout = await getLayoutAction(id).catch(() => null);
-    if (layout) return onAdd(layout);
     setIsAdding(false);
-    setError("Couldn't add this layout. It may have been removed.");
+    setError(
+      layout
+        ? onAdd(layout)
+        : "Couldn't add this layout. It may have been removed.",
+    );
   };
 
   const term = query.trim().toLowerCase();
@@ -124,7 +128,7 @@ export function AddLayoutDialog({
             <LayoutRow
               name={QWERTY_US_80.name}
               disabled={isAdding}
-              onSelect={() => onAdd(QWERTY_US_80)}
+              onSelect={() => setError(onAdd(QWERTY_US_80))}
             />
           </LayoutGroup>
         )}

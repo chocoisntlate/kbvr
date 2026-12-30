@@ -31,6 +31,7 @@ export function LayoutMenu() {
           })),
           {
             label: "Add layout…",
+            startsGroup: layouts.length > 0,
             onSelect: () => setIsAdding(true),
             disabled: layouts.length >= MAX_LAYOUTS,
           },
@@ -43,8 +44,9 @@ export function LayoutMenu() {
         <AddLayoutDialog
           onCancel={() => setIsAdding(false)}
           onAdd={(layout) => {
-            addLayout(layout);
-            setIsAdding(false);
+            const error = addLayout(layout);
+            if (!error) setIsAdding(false);
+            return error;
           }}
         />
       )}

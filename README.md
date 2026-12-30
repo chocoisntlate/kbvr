@@ -6,7 +6,7 @@ Don't want to write JSON by hand? Use [PROMPT.md](./PROMPT.md) to have any AI ma
 
 ## Diagram
 
-A **Diagram** defines a collection of keyboard shortcuts and their metadata.
+A **Diagram** defines a collection of keyboard shortcuts and their metadata. It can also include the [Layouts](#layout) it is meant to be shown on. The first one shows when the diagram is opened, and the others can be picked from the Layout menu. A Diagram without Layouts is shown on the standard one, QWERTY US 80%.
 
 It is represented as a JSON object with the following structure.
 
@@ -43,14 +43,14 @@ It is represented as a JSON object with the following structure.
 
 ### Diagram Structure
 
-| Field         | Type       | Required | Description                                                                                     |
-| ------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `name`        | string     | yes      | Diagram name                                                                                    |
-| `description` | string     | no       | Diagram description                                                                             |
-| `createdBy`   | string     | no       | Author of diagram                                                                               |
-| `modes`       | string[]   | no       | Declared shortcut modes (e.g. `["normal", "insert"]`); shown as the mode-switcher options       |
-| `shortcuts`   | Shortcut[] | yes      | List of shortcuts                                                                               |
-| `layouts`     | Layout[]   | no       | Up to 10 [Layouts](#layout) to show it on; the first is the default. Without any: QWERTY US 80% |
+| Field         | Type       | Required | Description                                                                                       |
+| ------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `name`        | string     | yes      | Diagram name                                                                                      |
+| `description` | string     | no       | Diagram description                                                                               |
+| `createdBy`   | string     | no       | Author of diagram                                                                                 |
+| `modes`       | string[]   | no       | Declared shortcut modes (e.g. `["normal", "insert"]`); shown as the mode-switcher options         |
+| `shortcuts`   | Shortcut[] | yes      | List of shortcuts                                                                                 |
+| `layouts`     | Layout[]   | no       | Up to 10 [Layouts](#layout) to show it on; the first shows by default. Without any: QWERTY US 80% |
 
 ### Shortcut Structure
 
