@@ -183,8 +183,11 @@ export async function searchPosts(
     let builder = supabase
       .from(table)
       .select(LIST_COLUMNS[table])
-      .eq("is_public", true)
-      .order("created_at", { ascending: false });
+      .eq("is_public", true);
+    if (type === "layout") {
+      builder = builder.order("is_official", { ascending: false });
+    }
+    builder = builder.order("created_at", { ascending: false });
 
     const term = sanitizeSearchTerm(query);
     if (term) {
@@ -269,25 +272,6 @@ export const getLayoutById = cache(async function getLayoutById(
     };
   });
 });
-
-export async function getDefaultLayout(): Promise<LayoutPost | null> {
-  return safely(null, async () => {
-    const { supabase, user } = await getServerContext();
-    if (!user) return null;
-
-    // One round trip: PostgREST resolves the embed through the
-    // profiles.default_layout_id -> layouts.id foreign key.
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("layouts(*)")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (error) throw error;
-
-    const layout = (data as { layouts: PostRow | null } | null)?.layouts;
-    return layout ? mapRow<Layout>(layout) : null;
-  });
-}
 
 /*
  * Export only. Deliberately not wrapped in safely(): an empty file that looks
@@ -554,19 +538,5 @@ export async function getDiagramSummariesByIds(
       .map((id) => byId.get(id))
       .filter((row): row is DiagramListRow => !!row)
       .map(mapDiagramListRow);
-  });
-}
-
-export async function getUserDefaultLayoutId(): Promise<string | null> {
-  return safely(null, async () => {
-    const { supabase, user } = await getServerContext();
-    if (!user) return null;
-
-    const { data } = await supabase
-      .from("profiles")
-      .select("default_layout_id")
-      .eq("id", user.id)
-      .maybeSingle();
-    return data?.default_layout_id ?? null;
   });
 }

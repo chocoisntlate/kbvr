@@ -2,51 +2,41 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useSavePost } from "@/features/posts/useSavePost";
-import { MenuButton } from "@/features/ui/MenuButton";
+import { useSaveDiagram } from "@/features/posts/useSaveDiagram";
+import { Button } from "@/features/ui/Button";
+import { KeyHint } from "@/features/ui/KeyHint";
+import { isSameDiagram } from "../diagram/isSameDiagram";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 import type { AskFirst } from "./useUnsavedChangesGuard";
 
-export function SaveMenuButton({
+/** Saves your own diagram, or bookmarks or copies someone else's. */
+export function SaveButton({
   askFirst,
   onSaveError,
-  onLayoutSaved,
 }: {
   askFirst: AskFirst;
   onSaveError: (message: string | null) => void;
-  onLayoutSaved: () => void;
 }) {
   const router = useRouter();
   const {
     keyDiagram,
+    savedDiagram,
     setSavedDiagram,
     currentDiagramMeta,
     setCurrentDiagramMeta,
-    keyLayout,
   } = useKeyboardContent();
 
-  const callbacks = {
+  const diagramSave = useSaveDiagram(keyDiagram, {
+    meta: currentDiagramMeta,
+    onMetaChange: setCurrentDiagramMeta,
+    onSaved: () => setSavedDiagram(keyDiagram),
     onError: onSaveError,
     onSignInNeeded: () =>
       askFirst(() => router.push("/login"), {
         message:
-          "You need to sign in to save, and leaving this page loses your changes. To keep them, cancel and export them first.",
+          "You need to sign in first, and leaving this page loses your changes. To keep them, cancel and export them first.",
       }),
-  };
-  const diagramSave = useSavePost(
-    {
-      kind: "diagram",
-      data: keyDiagram,
-      meta: currentDiagramMeta,
-      onMetaChange: setCurrentDiagramMeta,
-      onSaved: () => setSavedDiagram(keyDiagram),
-    },
-    callbacks,
-  );
-  const layoutSave = useSavePost(
-    { kind: "layout", data: keyLayout, onSaved: onLayoutSaved },
-    callbacks,
-  );
+  });
 
   const ref = useRef<HTMLDivElement>(null);
 
@@ -68,26 +58,30 @@ export function SaveMenuButton({
   });
 
   return (
-    <div ref={ref}>
-      <MenuButton
-        label={diagramSave.isSaving || layoutSave.isSaving ? "Saving…" : "Save"}
+    <div ref={ref} className="flex gap-1.5">
+      {/* A bookmark wouldn't keep the edits. */}
+      {diagramSave.isSomeoneElses &&
+        isSameDiagram(keyDiagram, savedDiagram) && (
+          <Button
+            onClick={diagramSave.handleBookmark}
+            disabled={diagramSave.isSaving || diagramSave.isBookmarked}
+          >
+            {diagramSave.isBookmarked ? "Bookmarked" : "Bookmark"}
+          </Button>
+        )}
+      <Button
         tone="primary"
-        items={[
-          {
-            label: diagramSave.isCopy ? "Copy of diagram" : "Diagram",
-            keyHint: "Ctrl S",
-            onSelect: diagramSave.handleClick,
-            disabled: diagramSave.isSaving,
-          },
-          {
-            label: "Layout",
-            onSelect: layoutSave.handleClick,
-            disabled: layoutSave.isSaving,
-          },
-        ]}
-      />
+        onClick={diagramSave.handleClick}
+        disabled={diagramSave.isSaving}
+      >
+        {diagramSave.isSaving
+          ? "Saving…"
+          : diagramSave.isSomeoneElses
+            ? "Save a copy"
+            : "Save"}
+        <KeyHint>Ctrl S</KeyHint>
+      </Button>
       {diagramSave.dialog}
-      {layoutSave.dialog}
     </div>
   );
 }

@@ -9,12 +9,12 @@ import {
   getUserSavedLayouts,
   getSavedDiagramIds,
   getSavedLayoutIds,
-  getUserDefaultLayoutId,
+  getLayoutById,
   type SearchPostsResult,
 } from "./queries";
 import { DiagramPostSummary, LayoutPostSummary } from "./types";
 import type { Diagram } from "@/features/spec/diagramSchema";
-import type { Layout } from "@/features/spec/layoutSchema";
+import { LayoutSchema, type Layout } from "@/features/spec/layoutSchema";
 
 export async function searchPostsAction(
   type: "diagram" | "layout",
@@ -26,13 +26,8 @@ export async function searchPostsAction(
 
 export async function getBrowseLayoutFlagsAction(): Promise<{
   savedLayoutIds: string[];
-  defaultLayoutId: string | null;
 }> {
-  const [savedLayoutIds, defaultLayoutId] = await Promise.all([
-    getSavedLayoutIds(),
-    getUserDefaultLayoutId(),
-  ]);
-  return { savedLayoutIds, defaultLayoutId };
+  return { savedLayoutIds: await getSavedLayoutIds() };
 }
 
 export async function getBrowseDiagramFlagsAction(): Promise<{
@@ -56,28 +51,35 @@ function dedupeById<T extends { id: string }>(
 export type LibraryData = {
   diagrams: { post: DiagramPostSummary; isOwned: boolean }[];
   layouts: { post: LayoutPostSummary; isOwned: boolean }[];
-  defaultLayoutId: string | null;
 };
 
 export async function getLibraryDataAction(): Promise<LibraryData> {
-  const [
-    ownedDiagrams,
-    ownedLayouts,
-    savedDiagrams,
-    savedLayouts,
-    defaultLayoutId,
-  ] = await Promise.all([
-    getUserOwnedDiagramSummaries(),
-    getUserOwnedLayoutSummaries(),
-    getUserSavedDiagrams(),
-    getUserSavedLayouts(),
-    getUserDefaultLayoutId(),
-  ]);
+  const [ownedDiagrams, ownedLayouts, savedDiagrams, savedLayouts] =
+    await Promise.all([
+      getUserOwnedDiagramSummaries(),
+      getUserOwnedLayoutSummaries(),
+      getUserSavedDiagrams(),
+      getUserSavedLayouts(),
+    ]);
   return {
     diagrams: dedupeById(ownedDiagrams, savedDiagrams),
     layouts: dedupeById(ownedLayouts, savedLayouts),
-    defaultLayoutId,
   };
+}
+
+/** The layouts the user owns or saved. */
+export async function getMyLayoutsAction(): Promise<LayoutPostSummary[]> {
+  const [owned, saved] = await Promise.all([
+    getUserOwnedLayoutSummaries(),
+    getUserSavedLayouts(),
+  ]);
+  return dedupeById(owned, saved).map(({ post }) => post);
+}
+
+/** A layout to copy into a diagram, or null if it can't be used. */
+export async function getLayoutAction(id: string): Promise<Layout | null> {
+  const result = await getLayoutById(id);
+  return LayoutSchema.safeParse(result?.post.data).data ?? null;
 }
 
 /*

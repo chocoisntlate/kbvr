@@ -75,8 +75,8 @@ async function AccountContent() {
           {[
             ["Diagrams created", stats.ownedDiagrams],
             ["Layouts created", stats.ownedLayouts],
-            ["Diagrams saved", stats.savedDiagrams],
-            ["Layouts saved", stats.savedLayouts],
+            ["Diagrams bookmarked", stats.savedDiagrams],
+            ["Layouts bookmarked", stats.savedLayouts],
           ].map(([label, count]) => (
             <Fragment key={label}>
               <dt className="text-mute">{label}</dt>

@@ -55,12 +55,14 @@ export function LandingPage() {
         <section>
           <h2 className="text-[17px] font-semibold">Terminology</h2>
           <p className="mt-1 max-w-[65ch]">
-            <b>Diagrams</b> define a collection of keyboard shortcuts. It is
-            simply a JSON file that can be imported and exported.
+            <b>Diagrams</b> define a collection of keyboard shortcuts, and can
+            include the layouts to show them on. It is simply a JSON file that
+            can be imported and exported.
           </p>
           <p className="mt-2 max-w-[65ch]">
             <b>Layouts</b> define a physical structure of the keyboard as keys
-            arranged in rows. Also just a JSON file.
+            arranged in rows. A diagram opens on its first layout, or on a
+            standard QWERTY keyboard if it has none.
           </p>
         </section>
 

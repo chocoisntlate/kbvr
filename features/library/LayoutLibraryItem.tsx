@@ -5,10 +5,9 @@ import {
   toggleLayoutVisibility,
   duplicateLayout,
   removeSavedLayout,
-  setDefaultLayout,
   deleteLayout,
 } from "@/features/posts/actions";
-import { VisibilityDialog } from "@/features/posts/SaveDialog";
+import { VisibilityDialog } from "@/features/posts/VisibilityDialog";
 import { PostCard } from "@/features/browse/PostCard";
 import { ActionError } from "@/features/ui/ActionError";
 import { Button } from "@/features/ui/Button";
@@ -18,11 +17,9 @@ import { useLibraryItemActions } from "./useLibraryItemActions";
 export function LayoutLibraryItem({
   post,
   isOwned,
-  isDefault,
 }: {
   post: LayoutPostSummary;
   isOwned: boolean;
-  isDefault: boolean;
 }) {
   const { isPublic } = post;
   const {
@@ -36,7 +33,6 @@ export function LayoutLibraryItem({
     handleRemove,
     handleConfirmDuplicate,
     handleDelete,
-    run,
   } = useLibraryItemActions(post.id, isPublic, {
     toggleVisibility: toggleLayoutVisibility,
     removeSaved: removeSavedLayout,
@@ -44,25 +40,18 @@ export function LayoutLibraryItem({
     deleteItem: deleteLayout,
   });
 
-  const handleSetDefault = () => run(() => setDefaultLayout(post.id));
-
   return (
     <>
       <PostCard
         name={post.name}
+        href={`/editor?new=1&layout=${post.id}`}
         description={post.description}
         ownerDisplayName={post.ownerDisplayName}
         isOfficial={post.isOfficial}
         createdAt={post.createdAt}
-        badges={[
-          isOwned ? (isPublic ? "Public" : "Private") : "Saved",
-          ...(isDefault ? ["Default"] : []),
-        ]}
+        badges={[isOwned ? (isPublic ? "Public" : "Private") : "Bookmarked"]}
         actions={
           <>
-            <Button onClick={handleSetDefault} disabled={busy || isDefault}>
-              {isDefault ? "Default" : "Set as default"}
-            </Button>
             {isOwned ? (
               <>
                 <Button onClick={handleToggleVisibility} disabled={busy}>
@@ -71,12 +60,7 @@ export function LayoutLibraryItem({
                 <Button
                   tone="danger"
                   onClick={() => setShowDeleteDialog(true)}
-                  disabled={busy || isDefault}
-                  title={
-                    isDefault
-                      ? "Set a different default layout first"
-                      : undefined
-                  }
+                  disabled={busy}
                 >
                   Delete
                 </Button>
@@ -87,9 +71,9 @@ export function LayoutLibraryItem({
                   onClick={() => setShowDuplicateDialog(true)}
                   disabled={busy}
                 >
-                  Duplicate
+                  Save a copy
                 </Button>
-                <Button onClick={handleRemove} disabled={busy || isDefault}>
+                <Button onClick={handleRemove} disabled={busy}>
                   Remove
                 </Button>
               </>
@@ -100,7 +84,7 @@ export function LayoutLibraryItem({
       />
       {showDuplicateDialog && (
         <VisibilityDialog
-          title="Save your duplicate layout"
+          title="Save a copy of this layout"
           onCancel={() => setShowDuplicateDialog(false)}
           onConfirm={handleConfirmDuplicate}
         />

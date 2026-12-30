@@ -7,7 +7,7 @@ import {
   removeSavedDiagram,
   deleteDiagram,
 } from "@/features/posts/actions";
-import { VisibilityDialog } from "@/features/posts/SaveDialog";
+import { VisibilityDialog } from "@/features/posts/VisibilityDialog";
 import { PostCard } from "@/features/browse/PostCard";
 import { ActionError } from "@/features/ui/ActionError";
 import { Button } from "@/features/ui/Button";
@@ -49,7 +49,7 @@ export function DiagramLibraryItem({
         ownerDisplayName={post.ownerDisplayName}
         isOfficial={post.isOfficial}
         createdAt={post.createdAt}
-        badges={[isOwned ? (isPublic ? "Public" : "Private") : "Saved"]}
+        badges={[isOwned ? (isPublic ? "Public" : "Private") : "Bookmarked"]}
         actions={
           <>
             {isOwned ? (
@@ -71,7 +71,7 @@ export function DiagramLibraryItem({
                   onClick={() => setShowDuplicateDialog(true)}
                   disabled={busy}
                 >
-                  Duplicate
+                  Save a copy
                 </Button>
                 <Button onClick={handleRemove} disabled={busy}>
                   Remove
@@ -84,7 +84,7 @@ export function DiagramLibraryItem({
       />
       {showDuplicateDialog && (
         <VisibilityDialog
-          title="Save your duplicate diagram"
+          title="Save a copy of this diagram"
           onCancel={() => setShowDuplicateDialog(false)}
           onConfirm={handleConfirmDuplicate}
         />

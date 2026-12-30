@@ -28,7 +28,7 @@ export function DiagramActions({
   return (
     <>
       <Button onClick={handleSave} disabled={busy || isSaved}>
-        {isSaved ? "Saved" : "Save"}
+        {isSaved ? "Bookmarked" : "Bookmark"}
       </Button>
       <ActionError message={error} />
     </>

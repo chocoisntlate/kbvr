@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { QWERTY_US_80 } from "@/examples/default.layout";
-import { makeDiagram, makeLayout } from "@/test/builders";
+import { makeDiagram, makeKey, makeLayout } from "@/test/builders";
 import {
   appendLayout,
+  getAddLayoutError,
   getShownLayout,
+  moveLayoutFirst,
   removeLayoutAt,
   replaceLayout,
 } from "./layouts";
@@ -33,6 +35,26 @@ describe("diagram layouts", () => {
   it("adds at the end, without the standard layout", () => {
     expect(appendLayout(both, c).layouts).toEqual([a, b, c]);
     expect(appendLayout(none, c).layouts).toEqual([c]);
+  });
+
+  it("refuses the same keyboard twice, whatever its name", () => {
+    const diagram = makeDiagram({
+      layouts: [makeLayout([[{ widthScale: 1, label: "A", id: "a" }]])],
+    });
+    const add = (key: Parameters<typeof makeKey>[0]) =>
+      getAddLayoutError(diagram, {
+        ...makeLayout([[makeKey(key)]]),
+        name: "Other name",
+      });
+    expect(add({})).toMatch("already has this layout");
+    expect(add({ label: "Q" })).toBeNull();
+    expect(add({ widthScale: 2 })).toBeNull();
+    expect(getAddLayoutError(none, QWERTY_US_80)).toBeNull();
+  });
+
+  it("moves the shown one to the front, keeping the others in order", () => {
+    const all = makeDiagram({ layouts: [a, b, c] });
+    expect(moveLayoutFirst(all, 2).layouts).toEqual([c, a, b]);
   });
 
   it("removes the shown one, and the field with the last", () => {

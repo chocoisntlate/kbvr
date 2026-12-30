@@ -139,7 +139,7 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
     {
       keys: ["2"],
       description: [
-        'ℹ️ "Diagrams" are groups of related key-binds that are displayed on a keyboard "Layout".',
+        'ℹ️ "Diagrams" are groups of related key-binds that are displayed on a keyboard "Layout". A diagram can include its own layouts: pick or add one in the Layout menu above the keyboard.',
       ],
     },
     {

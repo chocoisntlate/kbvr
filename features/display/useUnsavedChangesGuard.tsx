@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/features/ui/Modal";
+import { isSameDiagram } from "../diagram/isSameDiagram";
 import { useKeyboardContent } from "../keyboard/KeyboardContext";
 
 /** Runs the action, after asking if it would lose unsaved changes. */
@@ -12,9 +13,6 @@ export type AskFirst = (
     message?: string;
   },
 ) => void;
-
-const isSame = (a: object, b: object) =>
-  a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Asks before unsaved changes are lost by following a link, closing the tab or
@@ -31,7 +29,7 @@ export function useUnsavedChangesGuard() {
   } | null>(null);
   const isLeaving = useRef(false);
 
-  const hasChanged = () => !isSame(keyDiagram, savedDiagram);
+  const hasChanged = () => !isSameDiagram(keyDiagram, savedDiagram);
 
   const askFirst: AskFirst = (action, { message } = {}) => {
     if (!hasChanged()) return action();

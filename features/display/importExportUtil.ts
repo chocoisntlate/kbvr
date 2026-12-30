@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { formatIssues } from "../spec/formatIssues";
+import { LayoutSchema } from "../spec/layoutSchema";
 
 /**
  * Reads a JSON file, validates it against `schema` (the same schemas the JSON
@@ -32,6 +33,12 @@ export function importJsonFile<T>({
 
     const result = schema.safeParse(json);
     if (!result.success) {
+      if (kind === "diagram" && LayoutSchema.safeParse(json).success) {
+        onError(
+          `"${file.name}" is a layout. Add it from the Layout menu above the keyboard.`,
+        );
+        return;
+      }
       onError(`Invalid ${kind}: ${formatIssues(result.error)}`);
       return;
     }

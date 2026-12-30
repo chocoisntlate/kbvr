@@ -6,8 +6,10 @@ import { Layout } from "@/features/spec/layoutSchema";
 import { INTRODUCTION_DIAGRAM } from "@/examples/default.diagram";
 import {
   appendLayout,
+  getAddLayoutError,
   getShownIndex,
   getShownLayout,
+  moveLayoutFirst,
   removeLayoutAt,
   replaceLayout,
 } from "../diagram/layouts";
@@ -30,8 +32,10 @@ type KeyboardContentType = {
   layoutIndex: number;
   setKeyLayout: (layout: Layout) => void;
   showLayout: (index: number) => void;
-  /** Adds a layout to the diagram and shows it. */
-  addLayout: (layout: Layout) => void;
+  /** Adds a layout and shows it, or returns why it can't be added. */
+  addLayout: (layout: Layout) => string | null;
+  /** Makes the diagram open with the layout that is showing. */
+  makeLayoutFirst: () => void;
   /** Removes the layout that is showing. */
   removeLayout: () => void;
   currentDiagramMeta: PostMeta | null;
@@ -57,8 +61,9 @@ export const useKeyboardContent = () => {
 // ------------------------------------------------------------------
 
 type KeyboardUIType = {
-  isJsonEditorVisible: boolean;
-  setJsonEditorVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  /** What the JSON editor shows: the whole diagram, its shown layout or, when closed, null. */
+  jsonView: "diagram" | "layout" | null;
+  setJsonView: React.Dispatch<React.SetStateAction<KeyboardUIType["jsonView"]>>;
   activeMode: string | null;
   setActiveMode: React.Dispatch<React.SetStateAction<string | null>>;
 };
@@ -125,7 +130,7 @@ export function KeyboardContextProvider({
     initialDiagramMeta ?? null,
   );
 
-  const [isJsonEditorVisible, setJsonEditorVisible] = useState<boolean>(false);
+  const [jsonView, setJsonView] = useState<KeyboardUIType["jsonView"]>(null);
   const [activeMode, setActiveMode] = useState<string | null>(null);
 
   const [pressedKeys, setPressedKeys] = useState<Set<string>>(() => new Set());
@@ -138,8 +143,15 @@ export function KeyboardContextProvider({
   const setKeyLayout = (layout: Layout) =>
     setKeyDiagram((prev) => replaceLayout(prev, layoutIndex, layout));
   const addLayout = (layout: Layout) => {
+    const error = getAddLayoutError(keyDiagram, layout);
+    if (error) return error;
     setKeyDiagram((prev) => appendLayout(prev, layout));
     showLayout(keyDiagram.layouts?.length ?? 0);
+    return null;
+  };
+  const makeLayoutFirst = () => {
+    setKeyDiagram((prev) => moveLayoutFirst(prev, layoutIndex));
+    showLayout(0);
   };
   const removeLayout = () => {
     setKeyDiagram((prev) => removeLayoutAt(prev, layoutIndex));
@@ -158,6 +170,7 @@ export function KeyboardContextProvider({
         setKeyLayout,
         showLayout,
         addLayout,
+        makeLayoutFirst,
         removeLayout,
         currentDiagramMeta,
         setCurrentDiagramMeta,
@@ -165,8 +178,8 @@ export function KeyboardContextProvider({
     >
       <KeyboardUIContext.Provider
         value={{
-          isJsonEditorVisible,
-          setJsonEditorVisible,
+          jsonView,
+          setJsonView,
           activeMode,
           setActiveMode,
         }}

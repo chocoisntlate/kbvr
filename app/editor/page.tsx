@@ -3,14 +3,23 @@ import { notFound } from "next/navigation";
 import { EditorHeader } from "@/features/display/EditorHeader";
 import { JsonPanel } from "@/features/display/JsonPanel";
 import { Keyboard } from "@/features/keyboard/Keyboard";
+import { LayoutMenu } from "@/features/display/LayoutMenu";
 import { ModeTabs } from "@/features/keyboard/ModeTabs";
 import { EditorSession } from "@/features/keyboard/EditorSession";
+import { editorSource } from "@/features/keyboard/editorSource";
 import { ShortcutList } from "@/features/search/ShortcutList";
 import { KeyPanel } from "@/features/key-panel/KeyPanel";
 import { getDiagramById } from "@/features/posts/queries";
+import { getLayoutAction } from "@/features/posts/readActions";
 import { PostMeta } from "@/features/posts/types";
 import { Diagram } from "@/features/spec/diagramSchema";
 import type { Metadata } from "next";
+
+type EditorSearchParams = Promise<{
+  diagram?: string;
+  new?: string;
+  layout?: string;
+}>;
 
 const EMPTY_DIAGRAM: Diagram = {
   name: "Untitled Diagram",
@@ -20,7 +29,7 @@ const EMPTY_DIAGRAM: Diagram = {
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ diagram?: string; new?: string }>;
+  searchParams: EditorSearchParams;
 }): Promise<Metadata> {
   const { diagram: diagramId, new: isNew } = await searchParams;
   if (isNew) return { robots: { index: false } };
@@ -44,7 +53,7 @@ export async function generateMetadata({
 export default function EditorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ diagram?: string; new?: string }>;
+  searchParams: EditorSearchParams;
 }) {
   return (
     <main className="flex min-h-full gap-2">
@@ -64,15 +73,24 @@ export default function EditorPage({
 async function EditorContent({
   searchParams,
 }: {
-  searchParams: Promise<{ diagram?: string; new?: string }>;
+  searchParams: EditorSearchParams;
 }) {
-  const { diagram: diagramId, new: isNew } = await searchParams;
+  const {
+    diagram: diagramId,
+    new: isNew,
+    layout: layoutId,
+  } = await searchParams;
 
   let initialDiagram: Diagram | undefined;
   let initialDiagramMeta: PostMeta | null | undefined;
 
   if (isNew) {
     initialDiagram = EMPTY_DIAGRAM;
+    if (layoutId) {
+      const layout = await getLayoutAction(layoutId);
+      if (!layout) notFound();
+      initialDiagram = { ...EMPTY_DIAGRAM, layouts: [layout] };
+    }
   } else if (diagramId) {
     const result = await getDiagramById(diagramId);
     if (!result) notFound();
@@ -89,7 +107,7 @@ async function EditorContent({
 
   return (
     <EditorSession
-      source={isNew ? "new" : (diagramId ?? "intro")}
+      source={editorSource({ diagram: diagramId, isNew, layout: layoutId })}
       initialDiagram={initialDiagram}
       initialDiagramMeta={initialDiagramMeta}
     >
@@ -99,7 +117,12 @@ async function EditorContent({
           aria-label="Keyboard"
           className="hidden rounded bg-panel p-3 lg:block"
         >
-          <ModeTabs />
+          <div className="mb-2.5 flex items-start justify-between gap-4">
+            <ModeTabs />
+            <div className="ml-auto">
+              <LayoutMenu />
+            </div>
+          </div>
           <Keyboard />
         </section>
         <ShortcutList />

@@ -35,11 +35,7 @@ export function ModeTabs() {
   if (!modes?.length) return null;
 
   return (
-    <div
-      role="group"
-      aria-label="Mode"
-      className="mb-2.5 flex flex-wrap gap-1.5"
-    >
+    <div role="group" aria-label="Mode" className="flex flex-wrap gap-1.5">
       {[null, ...modes].map((mode, i) => (
         <Button
           key={i}

@@ -8,25 +8,21 @@ import {
 } from "../keyboard/KeyboardContext";
 import { Button } from "../ui/Button";
 import { KeyHint } from "../ui/KeyHint";
+import { Notice } from "../ui/Notice";
 import { isTypingTarget } from "../ui/isTypingTarget";
-import { ExportMenuButton } from "./ExportMenuButton";
-import { ImportMenuButton } from "./ImportMenuButton";
+import { ExportButton } from "./ExportButton";
+import { ImportButton } from "./ImportButton";
 import { MissingKeysWarning } from "./MissingKeysWarning";
-import { SaveMenuButton } from "./SaveMenuButton";
+import { SaveButton } from "./SaveButton";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
 export function EditorHeader() {
-  const { keyDiagram, keyLayout } = useKeyboardContent();
-  const { isJsonEditorVisible, setJsonEditorVisible } = useKeyboardUI();
+  const { keyDiagram } = useKeyboardContent();
+  const { jsonView, setJsonView } = useKeyboardUI();
   const { setPressedKeys } = usePressedKeys();
   const { askFirst, dialog } = useUnsavedChangesGuard();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [notice, setNotice] = useState<{
-    text: string;
-    isError: boolean;
-  } | null>(null);
-  const showError = (text: string | null) =>
-    setNotice(text === null ? null : { text, isError: true });
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -34,7 +30,7 @@ export function EditorHeader() {
       if (isTypingTarget(document.activeElement)) return;
 
       const key = e.key.toLowerCase();
-      if (key === "j") setJsonEditorVisible((prev) => !prev);
+      if (key === "j") setJsonView((prev) => (prev ? null : "diagram"));
       else if (key === "escape") setPressedKeys(new Set());
       else return;
       e.preventDefault();
@@ -42,7 +38,7 @@ export function EditorHeader() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [setJsonEditorVisible, setPressedKeys]);
+  }, [setJsonView, setPressedKeys]);
 
   return (
     <header className="flex flex-col gap-2 rounded bg-panel px-3.5 py-3">
@@ -63,50 +59,28 @@ export function EditorHeader() {
               {keyDiagram.description}
             </button>
           )}
-          <p className="text-mute">Layout: {keyLayout.name}</p>
         </div>
 
         <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
           <Button
             className="mr-2"
-            tone={isJsonEditorVisible ? "primary" : "neutral"}
-            aria-pressed={isJsonEditorVisible}
-            onClick={() => setJsonEditorVisible((prev) => !prev)}
+            tone={jsonView ? "primary" : "neutral"}
+            aria-pressed={jsonView !== null}
+            onClick={() => setJsonView((prev) => (prev ? null : "diagram"))}
           >
             JSON<KeyHint>J</KeyHint>
           </Button>
           <Button onClick={() => setPressedKeys(new Set())}>
             Reset keys<KeyHint>Esc</KeyHint>
           </Button>
-          <ImportMenuButton askFirst={askFirst} onImportError={showError} />
-          <ExportMenuButton />
-          <SaveMenuButton
-            askFirst={askFirst}
-            onSaveError={showError}
-            onLayoutSaved={() =>
-              setNotice({
-                text: "Layout saved to your library.",
-                isError: false,
-              })
-            }
-          />
+          <ImportButton askFirst={askFirst} onImportError={setError} />
+          <ExportButton />
+          <SaveButton askFirst={askFirst} onSaveError={setError} />
         </div>
       </div>
 
-      {notice && (
-        <div
-          role={notice.isError ? "alert" : "status"}
-          className={`flex items-start gap-3 ${notice.isError ? "text-danger" : "text-accent"}`}
-        >
-          <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            className="font-medium underline"
-          >
-            Dismiss
-          </button>
-        </div>
+      {error && (
+        <Notice text={error} isError onDismiss={() => setError(null)} />
       )}
       <MissingKeysWarning />
       {dialog}

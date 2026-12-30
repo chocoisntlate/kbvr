@@ -3,7 +3,6 @@ import {
   getPublicPostsByDisplayName,
   getSavedDiagramIds,
   getSavedLayoutIds,
-  getUserDefaultLayoutId,
 } from "@/features/posts/queries";
 import { DiagramPostCard } from "@/features/browse/DiagramPostCard";
 import { LayoutPostCard } from "@/features/browse/LayoutPostCard";
@@ -35,15 +34,13 @@ export default async function PublicProfilePage({
   const { displayName: encoded } = await params;
   const displayName = decodeURIComponent(encoded);
 
-  // The viewer's own saved/default flags don't depend on whose profile this
+  // The viewer's own saved flags don't depend on whose profile this
   // is, so they resolve alongside the profile lookup rather than after it.
-  const [result, savedDiagrams, savedLayouts, defaultLayoutId] =
-    await Promise.all([
-      getPublicPostsByDisplayName(displayName),
-      getSavedDiagramIds(),
-      getSavedLayoutIds(),
-      getUserDefaultLayoutId(),
-    ]);
+  const [result, savedDiagrams, savedLayouts] = await Promise.all([
+    getPublicPostsByDisplayName(displayName),
+    getSavedDiagramIds(),
+    getSavedLayoutIds(),
+  ]);
   if (!result) notFound();
 
   const { diagrams, layouts } = result;
@@ -74,7 +71,6 @@ export default async function PublicProfilePage({
             key={post.id}
             post={post}
             isSaved={savedLayoutIds.has(post.id)}
-            isDefault={defaultLayoutId === post.id}
           />
         ))}
       </Section>
