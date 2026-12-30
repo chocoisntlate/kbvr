@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSavePost } from "@/features/posts/useSavePost";
 import { MenuButton } from "@/features/ui/MenuButton";
@@ -54,14 +55,34 @@ export function SaveMenuButton({
     callbacks,
   );
 
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Ctrl+S also works while typing, unlike the single-letter shortcuts.
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "s") return;
+      // On a narrow window this is hidden, and so its dialogs would be too.
+      if (!ref.current?.checkVisibility()) return;
+      e.preventDefault();
+      if (e.repeat || diagramSave.isSaving) return;
+      if (document.querySelector("dialog[open]")) return;
+      diagramSave.handleClick();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
   return (
-    <>
+    <div ref={ref}>
       <MenuButton
         label={diagramSave.isSaving || layoutSave.isSaving ? "Saving…" : "Save"}
         tone="primary"
         items={[
           {
             label: diagramSave.isCopy ? "Copy of diagram" : "Diagram",
+            keyHint: "Ctrl S",
             onSelect: diagramSave.handleClick,
             disabled: diagramSave.isSaving,
           },
@@ -74,6 +95,6 @@ export function SaveMenuButton({
       />
       {diagramSave.dialog}
       {layoutSave.dialog}
-    </>
+    </div>
   );
 }

@@ -106,6 +106,14 @@ export const INTRODUCTION_DIAGRAM: Diagram = {
       description: ["Show or hide the JSON editor"],
     },
     {
+      keys: ["a"],
+      description: ["Add a keybind to the selected key"],
+    },
+    {
+      keys: ["e"],
+      description: ["Edit the open keybind"],
+    },
+    {
       keys: ["ctrl-left"],
       description: ["🎯 Click me"],
     },

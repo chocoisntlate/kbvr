@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
 import type { ButtonTone } from "./buttonClasses";
+import { KeyHint } from "./KeyHint";
 
 /** A button that opens a short list of actions below it. */
 export function MenuButton({
@@ -12,7 +13,12 @@ export function MenuButton({
 }: {
   label: string;
   tone?: ButtonTone;
-  items: { label: string; onSelect: () => void; disabled?: boolean }[];
+  items: {
+    label: string;
+    keyHint?: string;
+    onSelect: () => void;
+    disabled?: boolean;
+  }[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -66,6 +72,7 @@ export function MenuButton({
               className="rounded px-2.5 py-1.5 text-left whitespace-nowrap not-disabled:hover:bg-accent not-disabled:hover:text-accent-ink disabled:opacity-50"
             >
               {item.label}
+              {item.keyHint && <KeyHint>{item.keyHint}</KeyHint>}
             </button>
           ))}
         </div>

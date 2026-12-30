@@ -8,6 +8,8 @@ import {
 } from "../diagram/shortcut";
 import type { Shortcut } from "../spec/diagramSchema";
 import { Button } from "../ui/Button";
+import { KeyHint } from "../ui/KeyHint";
+import { useFocusShortcut } from "../ui/useFocusShortcut";
 
 const INPUT = "block w-full rounded bg-soft px-2.5 py-1.5";
 const NEW_MODE = "+";
@@ -39,6 +41,7 @@ export function KeybindForm({
   const [isNamingMode, setIsNamingMode] = useState(false);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const isNew = shortcut === null;
+  useFocusShortcut(descriptionRef, "e");
 
   // Start over when another keybind opens, but not for the form's own edits.
   const [applied, setApplied] = useState(shortcut);
@@ -106,7 +109,11 @@ export function KeybindForm({
         )}
       </Field>
       <Field
-        label="Description, one action per line"
+        label={
+          <>
+            Description<KeyHint>(E)</KeyHint>
+          </>
+        }
         error={errors.description}
       >
         {(props) => (
@@ -196,7 +203,7 @@ function Field({
   error,
   children,
 }: {
-  label: string;
+  label: ReactNode;
   hint?: ReactNode;
   error?: string;
   children: (props: {

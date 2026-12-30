@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionList } from "../diagram/ActionList";
 import {
   formatKeys,
@@ -17,6 +17,7 @@ import {
 import type { Shortcut } from "../spec/diagramSchema";
 import { Button } from "../ui/Button";
 import { CollapseButton } from "../ui/CollapseButton";
+import { KeyHint } from "../ui/KeyHint";
 import { isTypingTarget } from "../ui/isTypingTarget";
 import { sidePanelClasses } from "../ui/sidePanelClasses";
 import { KeybindForm } from "./KeybindForm";
@@ -34,6 +35,22 @@ export function KeyPanel() {
     keys: Set<string>;
     mode: string | null;
   } | null>(null);
+
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isTypingTarget(document.activeElement)) return;
+      // The button is only there when a keybind can be added.
+      if (e.key.toLowerCase() !== "a" || !addButtonRef.current) return;
+      e.preventDefault(); // or the "a" is typed into the new keybind
+      addButtonRef.current.click();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const labels = useMemo(() => getKeyLabels(keyLayout), [keyLayout]);
   const { shortcuts, modes = [] } = keyDiagram;
@@ -205,12 +222,14 @@ export function KeyPanel() {
           {!isAdding && (
             <div className="mt-auto pt-3.5">
               <Button
+                ref={addButtonRef}
                 className="w-full"
                 onClick={() =>
                   setAdding({ keys: pressedKeys, mode: activeMode })
                 }
               >
                 Add keybind to {labels.get(selectedKey) ?? selectedKey}
+                <KeyHint>(A)</KeyHint>
               </Button>
             </div>
           )}
