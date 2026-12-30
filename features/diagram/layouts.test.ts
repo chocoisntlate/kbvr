@@ -5,6 +5,7 @@ import {
   appendLayout,
   getAddLayoutError,
   getShownLayout,
+  moveLayoutFirst,
   removeLayoutAt,
   replaceLayout,
 } from "./layouts";
@@ -49,6 +50,11 @@ describe("diagram layouts", () => {
     expect(add({ label: "Q" })).toBeNull();
     expect(add({ widthScale: 2 })).toBeNull();
     expect(getAddLayoutError(none, QWERTY_US_80)).toBeNull();
+  });
+
+  it("moves the shown one to the front, keeping the others in order", () => {
+    const all = makeDiagram({ layouts: [a, b, c] });
+    expect(moveLayoutFirst(all, 2).layouts).toEqual([c, a, b]);
   });
 
   it("removes the shown one, and the field with the last", () => {

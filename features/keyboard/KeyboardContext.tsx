@@ -9,6 +9,7 @@ import {
   getAddLayoutError,
   getShownIndex,
   getShownLayout,
+  moveLayoutFirst,
   removeLayoutAt,
   replaceLayout,
 } from "../diagram/layouts";
@@ -33,6 +34,8 @@ type KeyboardContentType = {
   showLayout: (index: number) => void;
   /** Adds a layout and shows it, or returns why it can't be added. */
   addLayout: (layout: Layout) => string | null;
+  /** Makes the diagram open with the layout that is showing. */
+  makeLayoutFirst: () => void;
   /** Removes the layout that is showing. */
   removeLayout: () => void;
   currentDiagramMeta: PostMeta | null;
@@ -146,6 +149,10 @@ export function KeyboardContextProvider({
     showLayout(keyDiagram.layouts?.length ?? 0);
     return null;
   };
+  const makeLayoutFirst = () => {
+    setKeyDiagram((prev) => moveLayoutFirst(prev, layoutIndex));
+    showLayout(0);
+  };
   const removeLayout = () => {
     setKeyDiagram((prev) => removeLayoutAt(prev, layoutIndex));
     showLayout(0);
@@ -163,6 +170,7 @@ export function KeyboardContextProvider({
         setKeyLayout,
         showLayout,
         addLayout,
+        makeLayoutFirst,
         removeLayout,
         currentDiagramMeta,
         setCurrentDiagramMeta,

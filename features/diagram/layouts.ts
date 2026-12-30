@@ -53,6 +53,19 @@ export function appendLayout(diagram: Diagram, layout: Layout): Diagram {
   return { ...diagram, layouts: [...(diagram.layouts ?? []), layout] };
 }
 
+/** Makes the shown layout the one that the diagram opens with. */
+export function moveLayoutFirst(diagram: Diagram, index: number): Diagram {
+  const { layouts = [] } = diagram;
+  const shown = getShownIndex(diagram, index);
+  return {
+    ...diagram,
+    layouts: [
+      ...layouts.slice(shown, shown + 1),
+      ...layouts.toSpliced(shown, 1),
+    ],
+  };
+}
+
 export function removeLayoutAt(diagram: Diagram, index: number): Diagram {
   const { layouts = [], ...rest } = diagram;
   const left = layouts.toSpliced(getShownIndex(diagram, index), 1);
