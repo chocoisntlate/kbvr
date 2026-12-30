@@ -24,16 +24,20 @@ export async function generateMetadata({
   searchParams: Promise<{ diagram?: string; new?: string }>;
 }): Promise<Metadata> {
   const { diagram: diagramId, new: isNew } = await searchParams;
-  if (isNew) return {};
-  if (!diagramId) return {};
+  if (isNew) return { robots: { index: false } };
+  if (!diagramId) return { alternates: { canonical: "/editor" } };
 
   const result = await getDiagramById(diagramId);
   if (!result) return {};
 
-  const { name, description } = result.post.data;
+  const { name, shortcuts, ...data } = result.post.data;
+  const description =
+    data.description ||
+    `${name} on an interactive keyboard. Shortcuts: ${shortcuts.length}.`;
   return {
     title: name,
     description,
+    alternates: { canonical: `/editor?diagram=${result.post.id}` },
     openGraph: { title: name, description },
   };
 }

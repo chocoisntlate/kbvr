@@ -1,7 +1,5 @@
 "use client";
 
-import { buttonClasses } from "@/features/ui/buttonClasses";
-import Link from "next/link";
 import { DiagramPostSummary } from "@/features/posts/types";
 import {
   toggleDiagramVisibility,
@@ -46,6 +44,7 @@ export function DiagramLibraryItem({
     <>
       <PostCard
         name={post.name}
+        href={`/editor?diagram=${post.id}`}
         description={post.description}
         ownerDisplayName={post.ownerDisplayName}
         isOfficial={post.isOfficial}
@@ -53,12 +52,6 @@ export function DiagramLibraryItem({
         badges={[isOwned ? (isPublic ? "Public" : "Private") : "Saved"]}
         actions={
           <>
-            <Link
-              href={`/editor?diagram=${post.id}`}
-              className={buttonClasses({ tone: "primary" })}
-            >
-              {isOwned ? "Edit" : "View"}
-            </Link>
             {isOwned ? (
               <>
                 <Button onClick={handleToggleVisibility} disabled={busy}>

@@ -511,6 +511,24 @@ export async function getPublicDisplayNames(): Promise<string[]> {
 }
 
 /*
+ * Sitemap only, on the cookie-free public client like the names above.
+ * shortcut: PostgREST returns at most 1000 rows, page when more are public.
+ */
+export async function getPublicDiagramUrlData(): Promise<
+  { id: string; updatedAt: string }[]
+> {
+  return safely([], async () => {
+    const { data, error } = await createPublicClient()
+      .from("diagrams")
+      .select("id, updated_at")
+      .eq("is_public", true)
+      .order("updated_at", { ascending: false });
+    if (error) throw error;
+    return data.map((row) => ({ id: row.id, updatedAt: row.updated_at }));
+  });
+}
+
+/*
  * Landing-page featured cards. One query for all ids, list columns only, on
  * the public client — the previous getDiagramById() per id pulled each post's
  * full `data` jsonb plus a saved-check the cards never read.

@@ -13,7 +13,11 @@ import {
 } from "@/test/integration/supabase";
 import { getServerAuthContext } from "@/utils/supabase/server";
 
-import { getOwnedPostData, getPublicPostsByDisplayName } from "./queries";
+import {
+  getOwnedPostData,
+  getPublicDiagramUrlData,
+  getPublicPostsByDisplayName,
+} from "./queries";
 
 vi.mock("@/utils/supabase/server", () => ({ getServerAuthContext: vi.fn() }));
 vi.mock("@/utils/supabase/config", () => ({
@@ -49,6 +53,21 @@ describe("export data", () => {
       supabase: broken,
     });
     await expect(getOwnedPostData("diagrams")).rejects.toBeTruthy();
+  });
+});
+
+describe("sitemap", () => {
+  it("lists public diagrams but not private ones", async () => {
+    const { data, error } = await adminClient()
+      .from("diagrams")
+      .select("id, is_public")
+      .eq("owner_id", user.id);
+    if (error) throw error;
+
+    const listed = (await getPublicDiagramUrlData()).map(({ id }) => id);
+    for (const { id, is_public } of data) {
+      expect(listed.includes(id)).toBe(is_public);
+    }
   });
 });
 

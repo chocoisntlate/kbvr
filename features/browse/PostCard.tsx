@@ -5,6 +5,7 @@ import { Badge } from "@/features/ui/Badge";
 /** One diagram or layout in a list, with its author and buttons beside it. */
 export function PostCard({
   name,
+  href,
   description,
   ownerDisplayName,
   isOfficial,
@@ -13,6 +14,7 @@ export function PostCard({
   actions,
 }: {
   name: string;
+  href?: string;
   description: string | null;
   ownerDisplayName: string | null;
   isOfficial: boolean;
@@ -21,10 +23,20 @@ export function PostCard({
   actions: ReactNode;
 }) {
   return (
-    <article className="-mx-2.5 grid items-center gap-x-5 gap-y-2 rounded px-2.5 py-3 hover:bg-page/40 md:grid-cols-[minmax(0,1fr)_9rem_19rem]">
+    <article className="relative -mx-2.5 grid items-center gap-x-5 gap-y-2 rounded px-2.5 py-3 hover:bg-page/40 md:grid-cols-[minmax(0,1fr)_9rem_19rem]">
       <div className="min-w-0 wrap-anywhere">
         <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold">
-          {name}
+          {href ? (
+            // Its ::after covers the whole card, below the other link and buttons.
+            <Link
+              href={href}
+              className="after:absolute after:inset-0 after:rounded hover:underline"
+            >
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
           {isOfficial && <Badge>Official</Badge>}
           {badges.map((badge) => (
             <Badge key={badge}>{badge}</Badge>
@@ -37,7 +49,7 @@ export function PostCard({
         {ownerDisplayName ? (
           <Link
             href={`/u/${encodeURIComponent(ownerDisplayName)}`}
-            className="hover:text-ink hover:underline"
+            className="relative hover:text-ink hover:underline"
           >
             {ownerDisplayName}
           </Link>
@@ -51,7 +63,9 @@ export function PostCard({
           {new Date(createdAt).toLocaleDateString()}
         </time>
       </p>
-      <div className="flex flex-wrap gap-1.5 md:justify-end">{actions}</div>
+      <div className="flex flex-wrap gap-1.5 *:relative md:justify-end">
+        {actions}
+      </div>
     </article>
   );
 }
