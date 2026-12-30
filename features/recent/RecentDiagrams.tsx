@@ -20,6 +20,8 @@ export function RecentDiagrams() {
         <SidebarLink
           key={id}
           href={`/editor?diagram=${id}`}
+          // The whole page, so that it opens at once; there are only a few.
+          prefetch
           isCurrent={pathname === "/editor" && openId === id}
         >
           <span className="truncate">{name}</span>

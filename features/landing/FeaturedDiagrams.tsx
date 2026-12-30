@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FEATURED_DIAGRAM_IDS } from "@/features/landing/featuredDiagrams";
 import { getDiagramSummariesByIds } from "@/features/posts/queries";
 import { Badge } from "@/features/ui/Badge";
+import { LinkPending } from "@/features/ui/LinkPending";
 
 export async function FeaturedDiagrams() {
   const featuredDiagrams = await getDiagramSummariesByIds(FEATURED_DIAGRAM_IDS);
@@ -35,6 +36,7 @@ export async function FeaturedDiagrams() {
             {post.shortcutCount} shortcuts, by{" "}
             {post.ownerDisplayName ?? "Unknown"}
           </p>
+          <LinkPending />
         </Link>
       ))}
     </div>

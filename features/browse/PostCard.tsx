@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Badge } from "@/features/ui/Badge";
+import { LinkPending } from "@/features/ui/LinkPending";
 
 /** One diagram or layout in a list, with its author and buttons beside it. */
 export function PostCard({
@@ -33,6 +34,7 @@ export function PostCard({
               className="after:absolute after:inset-0 after:rounded hover:underline"
             >
               {name}
+              <LinkPending />
             </Link>
           ) : (
             name

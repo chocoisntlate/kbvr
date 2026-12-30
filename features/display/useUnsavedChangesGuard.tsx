@@ -34,11 +34,12 @@ export function useUnsavedChangesGuard() {
   } | null>(null);
   const isLeaving = useRef(false);
 
+  const hasDiagramChanged = () => !isSame(keyDiagram, savedDiagram);
+  const hasLayoutChanged = () => !isSame(keyLayout, savedLayout);
+
   const askFirst: AskFirst = (action, { only, message } = {}) => {
-    const isDiagramChanged =
-      only !== "layout" && !isSame(keyDiagram, savedDiagram);
-    const isLayoutChanged =
-      only !== "diagram" && !isSame(keyLayout, savedLayout);
+    const isDiagramChanged = only !== "layout" && hasDiagramChanged();
+    const isLayoutChanged = only !== "diagram" && hasLayoutChanged();
     if (!isDiagramChanged && !isLayoutChanged) return action();
 
     setQuestion({
@@ -70,6 +71,8 @@ export function useUnsavedChangesGuard() {
     // diagram" must still start over: only a full load does that.
     const isRestart = isOpenAlready && pathname + search === "/editor?new=1";
     if (isOpenAlready && !isRestart) return;
+    // The link does it by itself, and shows that its page is loading.
+    if (!isRestart && !hasDiagramChanged() && !hasLayoutChanged()) return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -82,7 +85,7 @@ export function useUnsavedChangesGuard() {
 
   const handleBeforeUnload = useEffectEvent((e: BeforeUnloadEvent) => {
     if (isLeaving.current) return;
-    if (!isSame(keyDiagram, savedDiagram) || !isSame(keyLayout, savedLayout)) {
+    if (hasDiagramChanged() || hasLayoutChanged()) {
       e.preventDefault();
     }
   });
